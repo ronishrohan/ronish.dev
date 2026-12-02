@@ -43,7 +43,7 @@ a:focus-visible { outline: 1px solid var(--theme-accent); outline-offset: 6px; }
 .introduction h1 { color: var(--theme-text); font: inherit; font-weight: 600; margin-bottom: 8px; }
 .intro-description { margin-top: 28px; text-wrap: pretty; }
 .intro-fragment { display: inline-block; vertical-align: bottom; max-width: 100%; }
-.intro-line { display: inline-block; vertical-align: bottom; transform-origin: left bottom; animation: intro-position 900ms both cubic-bezier(.17,.67,.83,.97), intro-appearance 900ms both cubic-bezier(.2,.65,.3,.9); }
+.intro-line { display: inline-block; vertical-align: bottom; animation: intro-appearance 900ms both cubic-bezier(.2,.65,.3,.9); }
 .intro-name { animation-delay: 0ms; }
 .intro-role { animation-delay: 100ms; }
 .intro-about { animation-delay: 200ms; }
@@ -62,10 +62,6 @@ a:focus-visible { outline: 1px solid var(--theme-accent); outline-offset: 6px; }
 .writing-index span { display: block; margin-top: 6px; font-size: 13px; }
 .blog-shell article > h1 { font-size: 28px; text-align: center; color: var(--theme-text); line-height: 1.2; }
 .blog-shell article > time { text-align: center; font-size: 14px; }
-@keyframes intro-position {
-  from { transform: translateY(100%) scale(.98); }
-  to { transform: translateY(0) scale(1); }
-}
 @keyframes intro-appearance {
   from { opacity: 0; filter: blur(12px); }
   to { opacity: 1; filter: blur(0); }
