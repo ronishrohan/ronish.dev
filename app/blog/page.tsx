@@ -42,8 +42,7 @@ export default async function BlogPage() {
 
   return (
     <>
-      <h1 className="sr-only">Writing by Ronish Rohan</h1>
-      <div>I&apos;m new to this so please be nice</div>
+      <h1 className="writing-heading">Writing</h1>
 
       {posts.length === 0 ? (
         <p style={{ color: 'var(--theme-text)' }}>Nothing here yet</p>
@@ -52,7 +51,6 @@ export default async function BlogPage() {
           posts={posts.map((p) => ({
             slug: p.slug,
             title: p.title,
-            description: p.description,
             date: formatDate(p.date),
           }))}
         />

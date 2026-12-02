@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 import { IBM_Plex_Mono } from 'next/font/google'
 import { SiteSound } from '@/components/sound-provider'
-import { Butterfly } from '@/components/butterfly'
 import './globals.css'
 
 const ibmPlexMono = IBM_Plex_Mono({
@@ -20,7 +19,7 @@ const ogImage = { url: '/og.png', width: 1200, height: 630, alt: 'Ronish Rohan, 
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#f0f0f0',
+  themeColor: '#000000',
 }
 
 export const metadata: Metadata = {
@@ -149,9 +148,8 @@ export default function RootLayout({
         />
       </head>
       <body>
-        <Butterfly />
         <SiteSound>
-          <div className="flex flex-1 flex-col w-full max-w-4xl">
+          <div className="site-shell">
             {children}
           </div>
         </SiteSound>
