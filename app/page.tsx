@@ -1,9 +1,6 @@
 import { TextLink } from '@/components/text-link'
-import { getAllPosts } from '@/lib/blog'
 
-export default async function Home() {
-  const posts = (await getAllPosts()).slice(0, 3)
-
+export default function Home() {
   return (
     <main className="home">
       <div className="home-content">
@@ -23,23 +20,6 @@ export default async function Home() {
             </span>
           </nav>
         </header>
-
-        {posts.length > 0 && (
-          <section className="home-writing" aria-labelledby="writing-title">
-            <div className="intro-divider" />
-            <div className="intro-writing">
-              <h2 id="writing-title">A little writing</h2>
-              <ul>
-                {posts.map((post) => (
-                  <li key={post.slug}>
-                    <TextLink href={`/blog/${post.slug}`}>{post.title}</TextLink>
-                  </li>
-                ))}
-              </ul>
-              <TextLink href="/blog" className="all-writing">All writing <span aria-hidden="true">↗</span></TextLink>
-            </div>
-          </section>
-        )}
       </div>
     </main>
   )
