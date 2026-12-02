@@ -42,8 +42,7 @@ a:focus-visible { outline: 1px solid var(--theme-accent); outline-offset: 6px; }
 .introduction { font-size: clamp(21px, 4vw, 28px); line-height: 1.3; letter-spacing: -0.035em; }
 .introduction h1 { color: var(--theme-text); font: inherit; font-weight: 600; margin-bottom: 8px; }
 .intro-description { margin-top: 28px; text-wrap: balance; }
-.intro-clip { overflow: hidden; }
-.intro-fragment { display: inline-block; overflow: hidden; vertical-align: bottom; max-width: 100%; }
+.intro-fragment { display: inline-block; vertical-align: bottom; max-width: 100%; }
 .intro-line { display: inline-block; vertical-align: bottom; transform-origin: left bottom; animation: intro-position 900ms both cubic-bezier(.17,.67,.83,.97), intro-appearance 900ms both cubic-bezier(.2,.65,.3,.9); }
 .intro-name { animation-delay: 0ms; }
 .intro-role { animation-delay: 100ms; }
