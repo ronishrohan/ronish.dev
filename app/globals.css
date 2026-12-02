@@ -44,7 +44,7 @@ a:focus-visible { outline: 1px solid var(--theme-accent); outline-offset: 6px; }
 .introduction h1 { color: var(--theme-text); font: inherit; margin-bottom: 8px; }
 .intro-description { margin-top: 28px; text-wrap: pretty; }
 .intro-fragment { display: inline-block; vertical-align: bottom; max-width: 100%; }
-.intro-line { display: inline-block; vertical-align: bottom; animation: intro-appearance 900ms both cubic-bezier(.2,.65,.3,.9); }
+.intro-line { display: inline-block; vertical-align: bottom; animation: intro-appearance 900ms both cubic-bezier(.2,.65,.3,.9), intro-fringe 900ms both linear; }
 .intro-name { animation-delay: 0ms; }
 .intro-role { animation-delay: 100ms; }
 .intro-about { animation-delay: 200ms; }
@@ -66,6 +66,15 @@ a:focus-visible { outline: 1px solid var(--theme-accent); outline-offset: 6px; }
 @keyframes intro-appearance {
   from { opacity: 0; filter: blur(12px); }
   to { opacity: 1; filter: blur(0); }
+}
+/* butter's develop fringes: red/blue split that closes up over the same 900ms.
+   Sampled from its curve: offset 0.09em * (1 - smooth(r / 0.95)), alpha 0.55 * (1 - smooth(r)). */
+@keyframes intro-fringe {
+  0% { text-shadow: -0.09em 0 rgb(255 70 70 / 0.55), 0.09em 0 rgb(40 110 255 / 0.55); }
+  25% { text-shadow: -0.074em 0 rgb(255 70 70 / 0.464), 0.074em 0 rgb(40 110 255 / 0.464); }
+  50% { text-shadow: -0.042em 0 rgb(255 70 70 / 0.275), 0.042em 0 rgb(40 110 255 / 0.275); }
+  75% { text-shadow: -0.01em 0 rgb(255 70 70 / 0.086), 0.01em 0 rgb(40 110 255 / 0.086); }
+  100% { text-shadow: 0 0 rgb(255 70 70 / 0), 0 0 rgb(40 110 255 / 0); }
 }
 @media (prefers-reduced-motion: reduce) {
   .intro-line { animation: none; }
