@@ -11,12 +11,12 @@ const ibmPlexMono = IBM_Plex_Mono({
   display: 'swap',
 })
 
-const allo = localFont({
+const commitMono = localFont({
   src: [
-    { path: '../public/fonts/allo/AlloVariableFriendly.woff2', weight: '100 900', style: 'normal' },
-    { path: '../public/fonts/allo/Allo-Oblique.woff2', weight: '400', style: 'italic' },
+    { path: '../public/fonts/commit-mono/CommitMono-Regular.woff2', weight: '400', style: 'normal' },
+    { path: '../public/fonts/commit-mono/CommitMono-Italic.woff2', weight: '400', style: 'italic' },
   ],
-  variable: '--font-allo',
+  variable: '--font-commit-mono',
   display: 'swap',
 })
 
@@ -147,7 +147,7 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" className={`${ibmPlexMono.variable} ${allo.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${ibmPlexMono.variable} ${commitMono.variable}`} suppressHydrationWarning>
       <head>
         <script
           dangerouslySetInnerHTML={{ __html: `(function(){try{var r=JSON.parse(localStorage.getItem('read-posts')||'[]');var d=document.documentElement;if(Array.isArray(r)){r.forEach(function(s){if(typeof s==='string'&&/^[a-z0-9-]+$/i.test(s)){d.style.setProperty('--read-'+s,'var(--theme-muted)')}})}}catch(e){}})()` }}

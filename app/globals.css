@@ -22,7 +22,7 @@ body {
   margin: 0;
   background: var(--theme-bg);
   color: var(--theme-muted);
-  font-family: var(--font-allo), system-ui, sans-serif;
+  font-family: var(--font-commit-mono), ui-monospace, monospace;
   font-optical-sizing: auto;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -39,7 +39,7 @@ a:focus-visible { outline: 1px solid var(--theme-accent); outline-offset: 6px; }
   padding: 64px 24px;
   text-align: left;
 }
-.home-content { width: min(100%, 583px); }
+.home-content { width: min(100%, 680px); }
 .introduction { font-size: clamp(21px, 4vw, 28px); line-height: 1.3; font-weight: 400; letter-spacing: -0.025em; }
 .introduction h1 { color: var(--theme-text); font: inherit; margin-bottom: 8px; }
 .intro-description { margin-top: 28px; text-wrap: pretty; }
