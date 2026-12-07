@@ -47,13 +47,13 @@ a:focus-visible { outline: 1px solid var(--theme-accent); outline-offset: 6px; }
 .introduction h1 { color: var(--theme-text); font: inherit; margin-bottom: 8px; }
 .intro-description { margin-top: 28px; text-wrap: pretty; }
 .intro-fragment { display: inline-block; vertical-align: bottom; max-width: 100%; text-wrap: balance; }
-.intro-line { display: inline-block; vertical-align: bottom; animation: intro-appearance 900ms both cubic-bezier(.2,.65,.3,.9), intro-fringe 900ms both linear; }
+.intro-line { display: inline-block; vertical-align: bottom; animation: intro-appearance 1400ms both cubic-bezier(.2,.65,.3,.9), intro-fringe 1400ms both linear; }
 .intro-name { animation-delay: 0ms; }
-.intro-role { animation-delay: 100ms; }
-.intro-about { animation-delay: 200ms; }
-.intro-work { animation-delay: 300ms; }
-.intro-previous { animation-delay: 400ms; }
-.intro-socials { animation-delay: 600ms; display: inline-flex; flex-wrap: wrap; justify-content: flex-start; gap: 24px; }
+.intro-role { animation-delay: 50ms; }
+.intro-about { animation-delay: 100ms; }
+.intro-work { animation-delay: 150ms; }
+.intro-previous { animation-delay: 200ms; }
+.intro-socials { animation-delay: 300ms; display: inline-flex; flex-wrap: wrap; justify-content: flex-start; gap: 24px; }
 .home a { display: inline-block; color: var(--theme-text); font-weight: inherit; text-decoration: none; }
 .home a:hover { text-decoration: underline; text-decoration-color: var(--theme-accent); }
 /* keyboard focus: a soft highlight that springs from link to link (see TextLink) */
@@ -82,7 +82,7 @@ a:focus-visible { outline: 1px solid var(--theme-accent); outline-offset: 6px; }
   from { opacity: 0; filter: blur(12px); }
   to { opacity: 1; filter: blur(0); }
 }
-/* accent fringes that close up over the same 900ms as the blur. Curve sampled from
+/* accent fringes that close up over the same duration as the blur. Curve sampled from
    butter's develop: offset 0.09em * (1 - smooth(r / 0.95)), alpha 0.55 * (1 - smooth(r)). */
 @keyframes intro-fringe {
   0% { text-shadow: -0.09em 0 color-mix(in srgb, var(--theme-accent) 55%, transparent), 0.09em 0 color-mix(in srgb, var(--theme-accent) 55%, transparent); }
