@@ -16,7 +16,7 @@
   --intro-pink: #ff5fa8;
 }
 
-html { scrollbar-width: none; background: var(--theme-bg); }
+html { scrollbar-width: none; background: var(--theme-bg); overscroll-behavior: none; }
 *::-webkit-scrollbar { display: none; }
 * { scrollbar-width: none; }
 body {
