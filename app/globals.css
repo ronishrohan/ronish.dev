@@ -45,7 +45,7 @@ a:focus-visible { outline: 1px solid var(--theme-accent); outline-offset: 6px; }
 .home::before { content: ""; flex: 1; }
 .home::after { content: ""; flex: 3; }
 .home-content { position: relative; z-index: 1; width: min(100%, 583px); margin-left: calc((100% - min(100%, 583px)) / 4); }
-/* photo with halftone flowers across it (see Collage) */
+/* halftone flowers in the background (see Collage) */
 .collage {
   position: fixed;
   right: -2vw;
@@ -55,24 +55,6 @@ a:focus-visible { outline: 1px solid var(--theme-accent); outline-offset: 6px; }
   aspect-ratio: 1200 / 1350;
   transform: translateY(-50%);
   pointer-events: none;
-}
-.collage-defs { position: absolute; }
-/* the card arrives with the intro text; the flowers grow across it afterwards */
-.collage-card {
-  position: absolute;
-  left: 33%;
-  top: 11.1%;
-  width: 60%;
-  height: 80.4%;
-  rotate: -1.2deg;
-  animation: intro-appearance 1600ms 560ms both cubic-bezier(.25,.5,.6,.85);
-}
-.collage-photo {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  filter: url(#collage-paper);
-  background: linear-gradient(#cfcfcf, #a9a9a9 42%, #5c5c5c 43%, #2e2e2e);
 }
 .collage-ink { position: absolute; inset: 0; width: 100%; height: 100%; transform: scaleX(-1); }
 @media (max-width: 1200px) {
@@ -128,7 +110,7 @@ a:focus-visible { outline: 1px solid var(--theme-accent); outline-offset: 6px; }
   100% { text-shadow: 0 0 color-mix(in srgb, var(--intro-purple) 0%, transparent), 0 0 color-mix(in srgb, var(--intro-pink) 0%, transparent); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .intro-line, .collage-card { animation: none; }
+  .intro-line { animation: none; }
 }
 @media (max-width: 480px) {
   .home { padding: 48px 24px; }

@@ -2,8 +2,8 @@
 
 import { useEffect, useRef } from 'react'
 
-// A worn photo with halftone flowers thrown across it, growing leftward (the
-// drawing is laid out left-to-right and mirrored in CSS). The flowers are drawn
+// Halftone flowers in the background, growing leftward (the drawing is laid
+// out left-to-right and mirrored in CSS). The flowers are drawn
 // soft, then printed through a 45° dot screen with a bad press: patchy ink,
 // ragged dots, fibres where nothing took. Once the intro text has settled, the
 // branch grows in from its root and the heads open.
@@ -300,25 +300,6 @@ export function Collage() {
 
   return (
     <div className="collage" aria-hidden>
-      <svg className="collage-defs" width="0" height="0">
-        {/* turns the photo into a worn print: grey, dim, ragged at the edges, grainy and mottled */}
-        <filter id="collage-paper" x="-4%" y="-4%" width="108%" height="108%" colorInterpolationFilters="sRGB">
-          <feColorMatrix in="SourceGraphic" type="saturate" values="0" result="grey" />
-          <feTurbulence type="fractalNoise" baseFrequency="0.022" numOctaves="3" seed="3" result="warp" />
-          <feDisplacementMap in="grey" in2="warp" scale="9" xChannelSelector="R" yChannelSelector="G" result="worn" />
-          <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="8" />
-          <feColorMatrix type="matrix" values="0.42 0.42 0.42 0 -0.08  0.42 0.42 0.42 0 -0.08  0.42 0.42 0.42 0 -0.08  0 0 0 0 1" result="grain" />
-          <feTurbulence type="fractalNoise" baseFrequency="0.007" numOctaves="2" seed="21" />
-          <feColorMatrix type="matrix" values="0.9 0.9 0 0 0.2  0.9 0.9 0 0 0.2  0.9 0.9 0 0 0.2  0 0 0 0 1" result="mottle" />
-          <feBlend in="worn" in2="grain" mode="multiply" result="grainy" />
-          <feBlend in="grainy" in2="mottle" mode="multiply" result="stained" />
-          <feComposite in="stained" in2="worn" operator="in" />
-        </filter>
-      </svg>
-      <div className="collage-card">
-        {/* placeholder until the photo arrives: swap for an <img className="collage-photo"> */}
-        <div className="collage-photo" />
-      </div>
       <canvas ref={canvasRef} className="collage-ink" />
     </div>
   )
