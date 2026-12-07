@@ -45,20 +45,34 @@ a:focus-visible { outline: 1px solid var(--theme-accent); outline-offset: 6px; }
 .home::before { content: ""; flex: 1; }
 .home::after { content: ""; flex: 3; }
 .home-content { position: relative; z-index: 1; width: min(100%, 583px); margin-left: calc((100% - min(100%, 583px)) / 4); }
-/* halftone flowers in the background (see Collage) */
-.collage {
+/* sketched branch in the background (see Branch); it draws itself once the intro text has settled */
+.branch {
+  --branch-line: 1.8;
   position: fixed;
   right: -2vw;
   top: 50%;
   z-index: 0;
   height: min(90svh, 54vw);
   aspect-ratio: 1200 / 1350;
-  transform: translateY(-50%);
+  transform: translateY(-50%) scaleX(-1);
+  overflow: visible;
   pointer-events: none;
+  fill: none;
+  stroke: rgb(186 62 112);
+  stroke-width: var(--branch-line);
+  stroke-linejoin: round;
 }
-.collage-ink { position: absolute; inset: 0; width: 100%; height: 100%; transform: scaleX(-1); }
+.branch path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: branch-draw calc(var(--spans) * 3600ms) calc(2100ms + var(--starts) * 3600ms) forwards cubic-bezier(.3,.5,.4,1);
+}
+.branch-faint { opacity: 0.5; stroke-width: calc(var(--branch-line) * 0.7); }
+@keyframes branch-draw {
+  to { stroke-dashoffset: 0; }
+}
 @media (max-width: 1200px) {
-  .collage { right: -3vw; top: auto; bottom: -3svh; height: min(48svh, 104vw); transform: none; }
+  .branch { --branch-line: 2.8; right: -3vw; top: auto; bottom: -3svh; height: min(48svh, 104vw); transform: scaleX(-1); }
 }
 .introduction { font-size: clamp(21px, 4vw, 28px); line-height: 1.3; font-weight: 400; letter-spacing: -0.025em; }
 .introduction h1 { color: var(--theme-text); font: inherit; margin-bottom: 8px; }
@@ -111,6 +125,7 @@ a:focus-visible { outline: 1px solid var(--theme-accent); outline-offset: 6px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .intro-line { animation: none; }
+  .branch path { animation: none; stroke-dashoffset: 0; }
 }
 @media (max-width: 480px) {
   .home { padding: 48px 24px; }
