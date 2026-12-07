@@ -34,12 +34,15 @@ a:focus-visible { outline: 1px solid var(--theme-accent); outline-offset: 6px; }
 .site-shell { width: 100%; }
 .home {
   min-height: 100svh;
-  display: grid;
-  place-items: center;
+  display: flex;
+  flex-direction: column;
   padding: 64px 24px;
   text-align: left;
 }
-.home-content { width: min(100%, 583px); }
+/* sits a quarter of the way in from the top left, not dead centre */
+.home::before { content: ""; flex: 1; }
+.home::after { content: ""; flex: 3; }
+.home-content { width: min(100%, 583px); margin-left: calc((100% - min(100%, 583px)) / 4); }
 .introduction { font-size: clamp(21px, 4vw, 28px); line-height: 1.3; font-weight: 400; letter-spacing: -0.025em; }
 .introduction h1 { color: var(--theme-text); font: inherit; margin-bottom: 8px; }
 .intro-description { margin-top: 28px; text-wrap: pretty; }
