@@ -8,8 +8,8 @@ export default function Home() {
           <h1><span className="intro-line intro-name">Ronish Rohan</span></h1>
           <p><span className="intro-line intro-role">Design engineer. AI engineer.</span></p>
           <p className="intro-description">
-            <span className="intro-fragment"><span className="intro-line intro-about">I build things and care how they feel.</span></span>{' '}
-            <span className="intro-fragment"><span className="intro-line intro-work">Now at <TextLink href="https://orchestrator.inc/">Orchestrator</TextLink>.</span></span>{' '}
+            <span className="intro-fragment"><span className="intro-line intro-about">I make coding agents feel like software you&apos;d want to use.</span></span>{' '}
+            <span className="intro-fragment"><span className="intro-line intro-work">Now doing that at <TextLink href="https://orchestrator.inc/">Orchestrator</TextLink>.</span></span>{' '}
             <span className="intro-fragment"><span className="intro-line intro-previous">Previously a founding engineer at <TextLink href="https://ghost.ai">Ghost</TextLink>.</span></span>
           </p>
           <nav aria-label="Social links" className="social-links">
