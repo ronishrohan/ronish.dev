@@ -29,7 +29,7 @@ const ogImage = { url: '/og.png', width: 1200, height: 630, alt: 'Ronish Rohan, 
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#faf9f6',
+  themeColor: '#000000',
 }
 
 export const metadata: Metadata = {
