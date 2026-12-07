@@ -47,7 +47,7 @@ a:focus-visible { outline: 1px solid var(--theme-accent); outline-offset: 6px; }
 .introduction h1 { color: var(--theme-text); font: inherit; margin-bottom: 8px; }
 .intro-description { margin-top: 28px; text-wrap: pretty; }
 .intro-fragment { display: inline-block; vertical-align: bottom; max-width: 100%; text-wrap: balance; }
-.intro-line { display: inline-block; vertical-align: bottom; animation: intro-appearance 1400ms both cubic-bezier(.2,.65,.3,.9), intro-fringe 1400ms both linear; }
+.intro-line { display: inline-block; vertical-align: bottom; animation: intro-appearance 2000ms both cubic-bezier(.2,.65,.3,.9), intro-fringe 2000ms both linear; }
 .intro-name { animation-delay: 0ms; }
 .intro-role { animation-delay: 50ms; }
 .intro-about { animation-delay: 100ms; }
