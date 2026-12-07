@@ -1,10 +1,10 @@
 import { TextLink } from '@/components/text-link'
-import { ArchBackground } from '@/components/arch-background'
+import { Cats } from '@/components/cats'
 
 export default function Home() {
   return (
     <main className="home">
-      <ArchBackground />
+      <Cats />
       <div className="home-content">
         <header className="introduction">
           <h1><span className="intro-line intro-name">Ronish Rohan</span></h1>
