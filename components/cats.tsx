@@ -3,198 +3,148 @@
 import { useEffect, useRef } from 'react'
 import type P5 from 'p5'
 
-// Cat sketches along the bottom edge, drawn with p5 as loose chalk lines: every
-// stroke wobbles, varies in pressure, tapers at its ends and is gone over twice.
-// The drawing sits still; the only motion is the awake cats' pupils following
-// the pointer, on a spring.
+// Life-drawing studies of cats along the bottom edge, drawn with p5 in chalk.
+// Each study is built the way a figure drawing is: faint construction first
+// (ovals for head, chest and hips, a line of action, stick limbs), then the
+// contour found over it with a firm stroke and a couple of looser searching
+// ones, then a little hatching on the shadow side. Nothing moves.
 
 type Point = [number, number]
-type Eye = { cx: number; cy: number; rx: number; ry: number; reach: number }
-type Cat = {
+type Oval = [cx: number, cy: number, rx: number, ry: number, tilt: number]
+type Study = {
   width: number
-  height: number
-  ground?: number
-  outline: string[] // main contours, drawn firmly
-  detail: string[] // face, stripes, whiskers: lighter
-  fur: string[] // contours that get short fur ticks along them
-  hatch: Point[][] // small areas shaded with diagonal strokes
-  eyes: Eye[]
+  ground: number
+  ovals: Oval[]
+  guides: string[] // line of action, stick limbs, head axes
+  heavy: string[] // contour on the weighted, shadow side
+  contour: string[]
+  detail: string[] // ears, closed eyes, whiskers, toes
+  shade: string[] // edges that get hatching hanging off them
 }
 
 const CHALK: [number, number, number] = [239, 238, 236]
-const STIFFNESS = 170
-const DAMPING = 22
 
-const SIT: Cat = {
-  width: 160,
-  height: 200,
-  ground: 195,
-  outline: [
-    // head, ear to ear
-    'M52 62 C45 50 45 36 50 26 L46 5 L66 20 C74 16 86 16 94 20 L114 5 L110 26 C115 36 115 50 108 62 C102 74 91 80 80 80 C69 80 58 74 52 62',
-    // flanks and haunches
-    'M61 76 C49 90 40 112 38 138 C36 162 41 184 54 194',
-    'M99 76 C111 90 120 112 122 138 C124 162 119 184 106 194',
-    // front legs and paws
-    'M69 112 C67 140 66 168 64 188 C63 196 77 196 78 188 L80 152',
-    'M91 112 C93 140 94 168 96 188 C97 196 83 196 82 188 L80 152',
-    // tail, curled round the feet
-    'M112 190 C136 194 152 180 149 160 C147 148 135 145 132 154',
-    'M116 180 C132 183 141 173 139 162',
+// chest down, rump up, forelegs reaching forward; facing left
+const STRETCH: Study = {
+  width: 300,
+  ground: 178,
+  ovals: [
+    [215, 90, 34, 30, 0.2],
+    [122, 134, 38, 25, -0.45],
+    [62, 140, 19, 17, 0],
+  ],
+  guides: [
+    'M262 18 C262 60 240 62 200 72 C150 86 110 116 60 128',
+    'M222 100 L202 138 L230 158 L214 178',
+    'M112 150 L60 166 L18 172',
+    'M46 138 L80 142',
+    'M62 124 L62 156',
+  ],
+  heavy: [
+    'M70 120 C92 116 112 108 134 98 C160 84 186 68 214 62 C230 59 244 64 250 76',
+    'M16 176 L96 177 C112 176 128 168 146 156',
+    'M146 156 C162 146 180 130 200 120',
+  ],
+  contour: [
+    'M250 76 C256 96 254 118 244 138 C238 150 236 164 236 176 L210 178',
+    'M200 120 C196 134 200 146 214 156 C216 164 214 172 212 176',
+    'M92 148 C72 156 46 162 20 164 C12 164 10 172 16 176',
+    'M84 152 C64 162 44 168 26 170',
+    'M70 120 C64 118 56 120 50 126',
+    'M50 126 C42 132 38 142 44 150 C50 156 62 158 72 154',
+    'M72 154 C80 152 88 150 92 148',
+    'M246 68 C262 58 274 40 270 20 C268 10 261 10 260 18',
+    'M240 62 C254 52 264 38 262 22',
   ],
   detail: [
-    'M51 23 L50 12 L60 20',
-    'M109 23 L110 12 L100 20',
-    // almond eyes
-    'M58 46 C62 39 72 39 76 46 C72 52 62 52 58 46',
-    'M84 46 C88 39 98 39 102 46 C98 52 88 52 84 46',
-    // nose and mouth
-    'M76 58 L84 58 L80 63 L76 58',
-    'M80 63 C79 68 73 70 70 66',
-    'M80 63 C81 68 87 70 90 66',
-    // whiskers
-    'M65 62 C53 59 41 57 26 59',
-    'M65 66 C53 67 41 69 28 74',
-    'M95 62 C107 59 119 57 134 59',
-    'M95 66 C107 67 119 69 132 74',
-    // tabby marks: forehead, cheeks, flanks, tail
-    'M72 23 L74 33',
-    'M80 21 L80 32',
-    'M88 23 L86 33',
-    'M55 51 L47 49',
-    'M56 56 L48 57',
-    'M105 51 L113 49',
-    'M104 56 L112 57',
-    'M41 126 C47 128 52 132 54 139',
-    'M39 146 C45 148 50 152 52 159',
-    'M40 166 C46 168 50 171 52 177',
-    'M119 126 C113 128 108 132 106 139',
-    'M121 146 C115 148 110 152 108 159',
-    'M120 166 C114 168 110 171 108 177',
-    'M128 184 L130 192',
-    'M139 178 L144 186',
-    'M144 166 L151 168',
+    'M58 122 L54 106 L68 118',
+    'M72 119 L78 106 L84 120',
+    'M51 138 L58 136',
+    'M40 144 L44 146',
+    'M44 148 C34 150 26 150 18 148',
+    'M45 151 C36 155 30 157 22 158',
+    'M24 166 L22 174',
+    'M30 166 L29 174',
+    'M222 172 L220 178',
   ],
-  fur: [
-    'M52 62 C46 52 45 44 47 36',
-    'M108 62 C114 52 115 44 113 36',
-    'M70 84 C74 92 86 92 90 84',
-    'M38 138 C37 160 41 180 52 192',
-    'M122 138 C123 160 119 180 108 192',
-  ],
-  hatch: [
-    [
-      [51, 23],
-      [50, 12],
-      [60, 20],
-    ],
-    [
-      [109, 23],
-      [110, 12],
-      [100, 20],
-    ],
-  ],
-  eyes: [
-    { cx: 67, cy: 46, rx: 3.4, ry: 4.9, reach: 2.2 },
-    { cx: 93, cy: 46, rx: 3.4, ry: 4.9, reach: 2.2 },
-  ],
+  shade: ['M150 152 C164 142 180 128 198 120', 'M242 108 C247 122 245 134 240 146', 'M96 146 C104 150 114 152 124 150'],
 }
 
-const LOAF: Cat = {
-  width: 240,
-  height: 110,
-  ground: 106,
-  outline: [
-    // head on the left, back rising to the rump
-    'M38 104 C22 102 13 88 18 72 C11 64 12 50 20 42 L18 17 L38 32 C46 28 56 28 64 33 L83 17 L82 44 C104 32 150 28 182 38 C211 46 227 68 220 90 C218 100 210 106 198 106',
-    'M38 104 C84 108 150 108 198 106',
-    // tucked paws
-    'M50 104 C50 93 68 93 68 104',
-    'M78 104 C78 93 96 93 96 104',
-    // tail wrapped along the front
-    'M214 92 C200 81 160 85 132 94 C121 97 117 102 124 105',
+// sitting, one foreleg lifted to the mouth; facing left
+const GROOM: Study = {
+  width: 220,
+  ground: 204,
+  ovals: [
+    [122, 156, 46, 44, 0],
+    [88, 108, 29, 37, 0.35],
+    [64, 58, 21, 19, -0.3],
+  ],
+  guides: [
+    'M70 34 C104 54 150 96 160 150 C164 176 158 194 148 204',
+    'M70 112 L62 160 L60 202',
+    'M76 100 L46 116 L42 74',
+    'M50 48 L80 66',
+    'M72 42 L56 76',
+  ],
+  heavy: [
+    'M84 46 C100 58 118 78 136 100 C152 120 164 144 164 168 C164 184 158 196 150 204',
+    'M150 204 L88 204',
+    'M82 112 C68 124 48 130 36 116 C30 104 32 86 38 72',
+  ],
+  contour: [
+    'M104 126 C128 114 158 130 160 164',
+    'M134 204 C120 196 102 196 92 198 C86 199 86 204 90 204',
+    'M58 92 C54 116 58 150 54 190 C53 198 54 203 60 204 L76 204 C80 200 76 194 74 190 C76 160 78 140 84 126',
+    'M72 96 C60 104 48 112 42 104 C38 94 38 82 44 72',
+    'M38 72 C38 64 46 64 46 72',
+    'M84 46 C80 36 70 32 62 36',
+    'M62 36 C52 40 44 52 44 62 C44 68 48 72 52 72',
+    'M52 72 C60 78 70 78 78 72 C84 66 86 56 84 46',
+    'M156 198 C178 206 198 204 212 194 C218 188 214 182 208 186',
+    'M160 190 C176 196 192 194 204 186',
   ],
   detail: [
-    'M23 36 L23 25 L33 32',
-    'M79 37 L79 25 L69 32',
-    // closed eyes
-    'M29 56 C33 61 40 61 44 56',
-    'M58 56 C62 61 69 61 73 56',
-    'M48 66 L54 66 L51 70 L48 66',
-    'M51 70 C50 74 45 75 43 72',
-    'M51 70 C52 74 57 75 59 72',
-    'M27 68 C19 66 11 66 1 68',
-    'M27 72 C19 73 11 76 3 80',
-    'M75 68 C83 66 91 66 100 67',
-    // tabby marks
-    'M44 34 L45 42',
-    'M51 32 L51 42',
-    'M58 34 L57 42',
-    'M110 34 C113 42 113 48 110 55',
-    'M130 32 C134 40 134 47 131 55',
-    'M150 33 C155 41 155 48 152 56',
-    'M170 36 C176 44 176 51 173 59',
-    'M190 44 C197 52 197 58 193 66',
-    'M196 86 L199 94',
-    'M176 85 L178 93',
-    'M156 86 L157 94',
+    'M60 37 L56 20 L72 33',
+    'M76 36 L86 22 L88 44',
+    'M56 52 C59 56 64 56 67 53',
+    'M50 66 C42 66 34 62 28 56',
+    'M50 69 C42 72 36 72 28 70',
+    'M46 70 L43 75',
+    'M62 198 L62 204',
+    'M68 198 L68 204',
   ],
-  fur: ['M82 44 C104 32 150 28 182 38 C211 46 227 68 220 90', 'M18 72 C12 64 12 52 18 44'],
-  hatch: [
-    [
-      [23, 36],
-      [23, 25],
-      [33, 32],
-    ],
-    [
-      [79, 37],
-      [79, 25],
-      [69, 32],
-    ],
-  ],
-  eyes: [],
+  shade: ['M60 96 C56 112 58 132 56 152', 'M150 150 C158 166 156 186 148 198', 'M70 78 C74 82 80 82 84 78'],
 }
 
-const PEEK: Cat = {
-  width: 200,
-  height: 90,
-  outline: ['M20 96 C15 66 23 46 36 38 L30 5 L64 26 C84 18 116 18 136 26 L170 5 L164 38 C177 46 185 66 180 96'],
+// curled into a round, head tucked on the forepaws, tail wrapped to the nose
+const CURL: Study = {
+  width: 230,
+  ground: 126,
+  ovals: [
+    [112, 76, 92, 46, 0],
+    [160, 74, 38, 34, 0],
+    [60, 92, 25, 22, 0.3],
+  ],
+  guides: ['M64 96 C40 60 80 22 130 26 C180 30 212 64 196 96 C184 118 140 124 104 116', 'M38 84 L84 100', 'M70 72 L50 112'],
+  heavy: ['M30 70 C40 44 78 26 122 26 C166 26 204 46 206 78 C207 98 192 114 166 120', 'M166 120 C130 128 80 128 48 120 C34 116 26 106 24 94'],
+  contour: [
+    'M24 94 C22 82 28 72 38 70 C50 64 70 66 82 78 C92 88 90 106 78 114 C64 122 40 118 30 106',
+    'M204 84 C204 110 160 122 116 118 C100 116 90 112 88 106',
+    'M194 88 C190 104 152 112 118 108',
+    'M150 44 C178 50 190 74 182 98',
+    'M92 38 C78 46 72 58 76 70',
+    'M92 118 C98 110 112 110 118 118',
+  ],
   detail: [
-    'M40 34 L38 17 L55 27',
-    'M160 34 L162 17 L145 27',
-    // round, wide eyes
-    'M57 62 C57 47 83 47 83 62 C83 76 57 76 57 62',
-    'M117 62 C117 47 143 47 143 62 C143 76 117 76 117 62',
-    'M95 79 L105 79 L100 85 L95 79',
-    'M48 78 C34 75 20 73 2 75',
-    'M48 83 C34 84 20 87 4 92',
-    'M152 78 C166 75 180 73 198 75',
-    'M152 83 C166 84 180 87 196 92',
-    'M89 29 L91 42',
-    'M100 26 L100 41',
-    'M111 29 L109 42',
-    'M34 58 L25 56',
-    'M35 65 L26 66',
-    'M166 58 L175 56',
-    'M165 65 L174 66',
+    'M40 70 L38 54 L54 66',
+    'M68 68 L78 56 L84 78',
+    'M42 92 C46 96 52 96 55 92',
+    'M64 90 C68 94 74 93 77 89',
+    'M56 102 L60 104 L57 107',
+    'M48 106 C38 108 28 112 18 118',
+    'M50 110 C42 114 36 120 30 126',
   ],
-  fur: ['M36 38 C24 46 17 62 19 82', 'M164 38 C176 46 183 62 181 82'],
-  hatch: [
-    [
-      [40, 34],
-      [38, 17],
-      [55, 27],
-    ],
-    [
-      [160, 34],
-      [162, 17],
-      [145, 27],
-    ],
-  ],
-  eyes: [
-    { cx: 70, cy: 62, rx: 5.6, ry: 7.6, reach: 4.2 },
-    { cx: 130, cy: 62, rx: 5.6, ry: 7.6, reach: 4.2 },
-  ],
+  shade: ['M60 122 C100 128 140 126 168 118', 'M120 106 C140 108 164 104 182 94', 'M100 44 C120 38 142 38 158 46'],
 }
 
 // points along an SVG path, evenly spaced
@@ -211,201 +161,134 @@ function sample(d: string, step = 1.6): Point[] {
   return points
 }
 
-const inside = (x: number, y: number, polygon: Point[]) => {
-  let hit = false
-  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
-    const [xi, yi] = polygon[i]
-    const [xj, yj] = polygon[j]
-    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) hit = !hit
-  }
-  return hit
-}
-
 export function Cats() {
   const host = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const parent = host.current
     if (!parent) return
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
     let cancelled = false
     let instance: P5 | undefined
-    let detach = () => {}
 
     import('p5').then(({ default: P5Constructor }) => {
       if (cancelled) return
 
       instance = new P5Constructor((p: P5) => {
-        let layer: P5.Graphics | undefined
-        // pupils in screen pixels, each with its own spring
-        let pupils: { x: number; y: number; rx: number; ry: number; reach: number; scale: number; ox: number; oy: number; vx: number; vy: number; tx: number; ty: number }[] = []
-
-        // one chalk stroke: wobbly, uneven pressure, thin at both ends, gone over twice
-        const chalk = (g: P5.Graphics, points: Point[], weight: number, alpha: number, wobble: number, passes = 2) => {
-          for (let pass = 0; pass < passes; pass++) {
-            const seed = p.random(1000)
-            const loose = pass === 0 ? 0.7 : 1.5
-            let prev: Point | undefined
-            for (let i = 0; i < points.length; i++) {
-              const t = i / (points.length - 1)
-              const here: Point = [
-                points[i][0] + (p.noise(seed, i * 0.07) - 0.5) * 2 * wobble * loose,
-                points[i][1] + (p.noise(seed + 31, i * 0.07) - 0.5) * 2 * wobble * loose,
-              ]
-              if (prev && p.noise(seed + 5, i * 0.3) > 0.2) {
-                const taper = Math.min(1, t * 7, (1 - t) * 7)
-                const pressure = 0.5 + 0.8 * p.noise(seed + 77, i * 0.04)
-                g.strokeWeight(weight * pressure * (0.4 + 0.6 * taper))
-                g.stroke(CHALK[0], CHALK[1], CHALK[2], alpha * (pass === 0 ? 1 : 0.5) * (0.55 + 0.45 * pressure))
-                g.line(prev[0], prev[1], here[0], here[1])
-              }
-              prev = here
+        // one chalk stroke: wobbly, uneven pressure, thin at both ends
+        const stroke = (points: Point[], weight: number, alpha: number, wobble: number) => {
+          const seed = p.random(1000)
+          let prev: Point | undefined
+          for (let i = 0; i < points.length; i++) {
+            const t = i / (points.length - 1)
+            const here: Point = [
+              points[i][0] + (p.noise(seed, i * 0.06) - 0.5) * 2 * wobble,
+              points[i][1] + (p.noise(seed + 31, i * 0.06) - 0.5) * 2 * wobble,
+            ]
+            if (prev && p.noise(seed + 5, i * 0.3) > 0.2) {
+              const taper = Math.min(1, t * 6, (1 - t) * 6)
+              const pressure = 0.5 + 0.8 * p.noise(seed + 77, i * 0.04)
+              p.strokeWeight(weight * pressure * (0.35 + 0.65 * taper))
+              p.stroke(CHALK[0], CHALK[1], CHALK[2], alpha * (0.55 + 0.45 * pressure))
+              p.line(prev[0], prev[1], here[0], here[1])
             }
+            prev = here
           }
         }
 
-        // short strokes leaning off a contour, like fur catching the light
-        const fur = (g: P5.Graphics, points: Point[]) => {
-          for (let i = 3; i < points.length - 3; i += 3) {
-            if (p.random() < 0.35) continue
-            const [ax, ay] = points[i - 2]
-            const [bx, by] = points[i + 2]
-            const length = Math.hypot(bx - ax, by - ay) || 1
-            // outward normal, tilted along the direction of travel
-            const nx = (by - ay) / length
-            const ny = -(bx - ax) / length
-            const tx = (bx - ax) / length
-            const ty = (by - ay) / length
-            const reach = p.random(2.5, 5.5)
-            const [x, y] = points[i]
-            chalk(g, [
+        // a contour, found: one firm stroke, then looser ones that start and stop short of it
+        const find = (d: string, weight: number, alpha: number) => {
+          const points = sample(d)
+          stroke(points, weight, alpha, 0.7)
+          for (let pass = 0; pass < 2; pass++) {
+            const from = Math.floor(points.length * p.random(0, 0.14))
+            const to = Math.ceil(points.length * p.random(0.84, 1))
+            if (to - from > 4) stroke(points.slice(from, to), weight * 0.7, alpha * 0.34, 2.1)
+          }
+        }
+
+        // a construction oval, gone round a little more than once
+        const oval = ([cx, cy, rx, ry, tilt]: Oval) => {
+          for (let pass = 0; pass < 2; pass++) {
+            const start = p.random(p.TWO_PI)
+            const grow = 1 + p.random(-0.04, 0.05)
+            const points: Point[] = []
+            for (let a = 0; a <= p.TWO_PI * 1.12; a += 0.09) {
+              const x = Math.cos(start + a) * rx * grow
+              const y = Math.sin(start + a) * ry * grow
+              points.push([cx + x * Math.cos(tilt) - y * Math.sin(tilt), cy + x * Math.sin(tilt) + y * Math.cos(tilt)])
+            }
+            stroke(points, 0.8, 76, 1.1)
+          }
+        }
+
+        // parallel hatching hanging off an edge, on the shadow side
+        const shade = (d: string) => {
+          const points = sample(d, 3.4)
+          for (const [x, y] of points) {
+            if (p.random() < 0.2) continue
+            const reach = p.random(5, 10)
+            stroke([
               [x, y],
-              [x + (nx * 0.5 + tx * 0.3) * reach, y + (ny * 0.5 + ty * 0.3) * reach],
-              [x + (nx + tx * 0.7) * reach, y + (ny + ty * 0.7) * reach],
-            ], 0.9, 105, 0.3, 1)
+              [x + reach * 0.3, y + reach * 0.5],
+              [x + reach * 0.6, y + reach],
+            ], 0.85, 92, 0.3)
           }
         }
 
-        const hatch = (g: P5.Graphics, polygon: Point[]) => {
-          const xs = polygon.map((point) => point[0])
-          const ys = polygon.map((point) => point[1])
-          const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]
-          for (let offset = x0 - (y1 - y0); offset < x1; offset += 2.4) {
-            const run: Point[] = []
-            for (let y = y0; y <= y1; y += 0.8) {
-              const x = offset + (y - y0)
-              if (inside(x, y, polygon)) run.push([x, y])
-            }
-            if (run.length > 2) chalk(g, run, 0.8, 95, 0.25, 1)
+        const study = (cat: Study, x: number, bottom: number, scale: number) => {
+          p.push()
+          p.translate(x, bottom - cat.ground * scale)
+          p.scale(scale)
+          // the ground, scribbled
+          for (let i = 0; i < 3; i++) {
+            const inset = p.random(-16, 12)
+            stroke(sample(`M${inset} ${cat.ground + 1 + i * 1.5} L${cat.width - inset + p.random(-10, 10)} ${cat.ground + 1 + i * 1.5 + p.random(-1, 1)}`, 3), 1, 74, 1.2)
           }
+          for (const each of cat.ovals) oval(each)
+          for (const d of cat.guides) stroke(sample(d, 2.2), 0.8, 78, 1.3)
+          for (const d of cat.shade) shade(d)
+          for (const d of cat.contour) find(d, 1.1, 180)
+          for (const d of cat.heavy) find(d, 1.55, 205)
+          for (const d of cat.detail) stroke(sample(d, 1.2), 1.05, 170, 0.4)
+          p.pop()
         }
 
-        const drawCat = (g: P5.Graphics, cat: Cat, x: number, y: number, scale: number) => {
-          g.push()
-          g.translate(x, y)
-          g.scale(scale)
-          if (cat.ground) {
-            // a loose scribble of ground under the cat
-            for (let i = 0; i < 3; i++) {
-              const inset = p.random(-14, 10)
-              chalk(g, sample(`M${inset} ${cat.ground + i * 1.4} L${cat.width - inset + p.random(-8, 8)} ${cat.ground + i * 1.4 + p.random(-1, 1)}`, 3), 1, 80, 1.1, 1)
-            }
+        const render = () => {
+          p.clear()
+          p.noFill()
+          p.strokeCap(p.ROUND)
+          // the same drawing on every load and resize
+          p.randomSeed(23)
+          p.noiseSeed(23)
+          const floor = p.height - 3
+          if (p.width < 760) {
+            const scale = 0.66
+            study(CURL, 18, floor, scale)
+            study(GROOM, p.width - 14 - GROOM.width * scale, floor, scale)
+            return
           }
-          for (const polygon of cat.hatch) hatch(g, polygon)
-          for (const d of cat.fur) fur(g, sample(d, 1.4))
-          for (const d of cat.outline) chalk(g, sample(d), 1.5, 205, 0.9)
-          for (const d of cat.detail) chalk(g, sample(d, 1.2), 1.05, 165, 0.45)
-          g.pop()
-          for (const eye of cat.eyes) {
-            pupils.push({ x: x + eye.cx * scale, y: y + eye.cy * scale, rx: eye.rx * scale, ry: eye.ry * scale, reach: eye.reach * scale, scale, ox: 0, oy: 0, vx: 0, vy: 0, tx: 0, ty: 0 })
-          }
-        }
-
-        const build = () => {
-          layer?.remove()
-          layer = p.createGraphics(p.width, p.height)
-          layer.noFill()
-          layer.strokeCap(p.ROUND)
-          // the same sketch every time, so a resize does not redraw a different cat
-          p.randomSeed(11)
-          p.noiseSeed(11)
-          pupils = []
-          const narrow = p.width < 760
-          const size = narrow ? 0.72 : 1
-          const sitScale = 0.95 * size
-          const sitX = p.width - Math.max(28, p.width * 0.08) - SIT.width * sitScale
-          drawCat(layer, SIT, sitX, p.height - 198 * sitScale, sitScale)
-          if (!narrow) drawCat(layer, LOAF, sitX - LOAF.width * 0.9 - 44, p.height - 109 * 0.9, 0.9)
-          const peekScale = 0.95 * size
-          drawCat(layer, PEEK, Math.max(24, p.width * 0.07), p.height - PEEK.height * peekScale, peekScale)
+          const scale = 0.95
+          const groomX = p.width - Math.max(28, p.width * 0.07) - GROOM.width * scale
+          study(STRETCH, Math.max(24, p.width * 0.06), floor, scale)
+          study(CURL, groomX - CURL.width * scale - 56, floor, scale)
+          study(GROOM, groomX, floor, scale)
         }
 
         p.setup = () => {
           p.pixelDensity(Math.min(2, window.devicePixelRatio || 1))
           p.createCanvas(window.innerWidth, window.innerHeight)
-          build()
           p.noLoop()
         }
-
-        p.draw = () => {
-          p.clear()
-          if (layer) p.image(layer, 0, 0)
-          const dt = Math.min(1 / 30, p.deltaTime / 1000 || 1 / 60)
-          let moving = false
-          p.noStroke()
-          for (const pupil of pupils) {
-            pupil.vx += (STIFFNESS * (pupil.tx - pupil.ox) - DAMPING * pupil.vx) * dt
-            pupil.vy += (STIFFNESS * (pupil.ty - pupil.oy) - DAMPING * pupil.vy) * dt
-            pupil.ox += pupil.vx * dt
-            pupil.oy += pupil.vy * dt
-            if (Math.abs(pupil.vx) + Math.abs(pupil.vy) > 0.02 || Math.abs(pupil.tx - pupil.ox) + Math.abs(pupil.ty - pupil.oy) > 0.02) moving = true
-            const x = pupil.x + pupil.ox
-            const y = pupil.y + pupil.oy
-            p.fill(CHALK[0], CHALK[1], CHALK[2], 225)
-            p.ellipse(x, y, pupil.rx * 2, pupil.ry * 2)
-            // a speck of light in each eye
-            p.fill(0)
-            p.circle(x - pupil.rx * 0.32, y - pupil.ry * 0.34, pupil.rx * 0.62)
-          }
-          if (!moving) p.noLoop()
-        }
-
+        p.draw = render
         p.windowResized = () => {
           p.resizeCanvas(window.innerWidth, window.innerHeight)
-          build()
           p.redraw()
-        }
-
-        if (!reduced) {
-          // each pupil leans towards the pointer, further the further away it is, up to its reach
-          const onMove = (event: PointerEvent) => {
-            for (const pupil of pupils) {
-              const dx = event.clientX - pupil.x
-              const dy = event.clientY - pupil.y
-              const distance = Math.hypot(dx, dy) || 1
-              const pull = Math.min(1, distance / 160) * pupil.reach
-              pupil.tx = (dx / distance) * pull
-              pupil.ty = (dy / distance) * pull * 0.6
-            }
-            p.loop()
-          }
-          const onLeave = () => {
-            for (const pupil of pupils) pupil.tx = pupil.ty = 0
-            p.loop()
-          }
-          addEventListener('pointermove', onMove, { passive: true })
-          document.documentElement.addEventListener('pointerleave', onLeave)
-          detach = () => {
-            removeEventListener('pointermove', onMove)
-            document.documentElement.removeEventListener('pointerleave', onLeave)
-          }
         }
       }, parent)
     })
 
     return () => {
       cancelled = true
-      detach()
       instance?.remove()
     }
   }, [])
