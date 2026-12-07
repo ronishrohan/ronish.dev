@@ -12,6 +12,8 @@
   --theme-selection: #52543c;
   --theme-code-bg: #141414;
   --theme-code-border: #333;
+  --intro-purple: #a45cff;
+  --intro-pink: #ff5fa8;
 }
 
 html { scrollbar-width: none; background: var(--theme-bg); }
@@ -82,14 +84,14 @@ a:focus-visible { outline: 1px solid var(--theme-accent); outline-offset: 6px; }
   from { opacity: 0; filter: blur(12px); }
   to { opacity: 1; filter: blur(0); }
 }
-/* accent fringes that close up over the same duration as the blur. Curve sampled from
+/* purple (left) and pink (right) fringes that close up over the same duration as the blur. Curve sampled from
    butter's develop: offset 0.09em * (1 - smooth(r / 0.95)), alpha 0.55 * (1 - smooth(r)). */
 @keyframes intro-fringe {
-  0% { text-shadow: -0.09em 0 color-mix(in srgb, var(--theme-accent) 55%, transparent), 0.09em 0 color-mix(in srgb, var(--theme-accent) 55%, transparent); }
-  25% { text-shadow: -0.074em 0 color-mix(in srgb, var(--theme-accent) 46.4%, transparent), 0.074em 0 color-mix(in srgb, var(--theme-accent) 46.4%, transparent); }
-  50% { text-shadow: -0.042em 0 color-mix(in srgb, var(--theme-accent) 27.5%, transparent), 0.042em 0 color-mix(in srgb, var(--theme-accent) 27.5%, transparent); }
-  75% { text-shadow: -0.01em 0 color-mix(in srgb, var(--theme-accent) 8.6%, transparent), 0.01em 0 color-mix(in srgb, var(--theme-accent) 8.6%, transparent); }
-  100% { text-shadow: 0 0 color-mix(in srgb, var(--theme-accent) 0%, transparent), 0 0 color-mix(in srgb, var(--theme-accent) 0%, transparent); }
+  0% { text-shadow: -0.09em 0 color-mix(in srgb, var(--intro-purple) 55%, transparent), 0.09em 0 color-mix(in srgb, var(--intro-pink) 55%, transparent); }
+  25% { text-shadow: -0.074em 0 color-mix(in srgb, var(--intro-purple) 46.4%, transparent), 0.074em 0 color-mix(in srgb, var(--intro-pink) 46.4%, transparent); }
+  50% { text-shadow: -0.042em 0 color-mix(in srgb, var(--intro-purple) 27.5%, transparent), 0.042em 0 color-mix(in srgb, var(--intro-pink) 27.5%, transparent); }
+  75% { text-shadow: -0.01em 0 color-mix(in srgb, var(--intro-purple) 8.6%, transparent), 0.01em 0 color-mix(in srgb, var(--intro-pink) 8.6%, transparent); }
+  100% { text-shadow: 0 0 color-mix(in srgb, var(--intro-purple) 0%, transparent), 0 0 color-mix(in srgb, var(--intro-pink) 0%, transparent); }
 }
 @media (prefers-reduced-motion: reduce) {
   .intro-line { animation: none; }
