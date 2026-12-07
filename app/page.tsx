@@ -5,7 +5,7 @@ export default function Home() {
     <main className="home">
       <div className="home-content">
         <header className="introduction">
-          <h1><span className="intro-line intro-name">Ronish Rohan</span></h1>
+          <h1><span className="intro-line intro-name">Ronish</span></h1>
           <p><span className="intro-line intro-role">Engineer</span></p>
           <p className="intro-description">
             <span className="intro-fragment"><span className="intro-line intro-about">Making software feel better, one step at a time</span></span>
