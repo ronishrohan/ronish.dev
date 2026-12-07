@@ -56,6 +56,18 @@ a:focus-visible { outline: 1px solid var(--theme-accent); outline-offset: 6px; }
 .intro-socials { animation-delay: 600ms; display: inline-flex; flex-wrap: wrap; justify-content: flex-start; gap: 24px; }
 .home a { display: inline-block; color: var(--theme-text); font-weight: inherit; text-decoration: none; }
 .home a:hover { text-decoration: underline; text-decoration-color: var(--theme-accent); }
+/* keyboard focus: a soft highlight that springs from link to link (see TextLink) */
+.text-link { position: relative; }
+.text-link:focus-visible { outline: none; }
+.text-link-focus {
+  position: absolute;
+  inset: -0.04em -0.12em;
+  z-index: -1;
+  border-radius: 0.28em;
+  background: var(--theme-selection);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--theme-accent) 35%, transparent);
+  pointer-events: none;
+}
 .social-links { margin-top: 28px; font-size: 17px; }
 .blog-shell { width: min(100% - 48px, 640px); margin: 0 auto; padding-block: 64px; font-size: 17px; }
 .blog-nav { display: flex; justify-content: center; gap: 24px; margin-bottom: 48px; }
