@@ -2,7 +2,8 @@
 
 import { useEffect, useRef } from 'react'
 
-// A pinned photo with pink halftone flowers thrown across it. The flowers are
+// A photo with pink halftone flowers thrown across it, growing leftward (the
+// drawing is laid out left-to-right and mirrored in CSS). The flowers are
 // drawn soft (stems, filaments, petal blobs), then pushed through a 45° dot
 // screen so they print as rows of dots that swell into solid ink where the
 // drawing is dense. Static: drawn once, and again when the box changes size.
@@ -26,7 +27,7 @@ const from = (start: Point, lead: Point, approach: Point, end: Point): Curve => 
 
 // two long stems enter from the left as a pair; the rest branch off them
 const upper: Curve = [[-30, 235], [260, 330], [560, 520], [930, 335]]
-const lower: Curve = [[-30, 262], [300, 400], [700, 560], [1230, 500]]
+const lower: Curve = [[-30, 262], [300, 400], [700, 560], [1010, 515]]
 const middle = from(along(lower, 0.28), [180, 90], [720, 640], [905, 705])
 const diagonal = from(along(upper, 0.3), [160, 190], [820, 1000], [1230, 1110])
 const drop = from(along(diagonal, 0.45), [40, 130], [610, 1130], [575, 1240])
@@ -43,11 +44,11 @@ const STEMS: { curve: Curve; strands: number; weight: number }[] = [
 
 // flower heads: where the filaments start, where the head sits, and its size
 const HEADS: { node: Point; at: Point; rx: number; ry: number; petals: number }[] = [
-  { node: [930, 335], at: [1085, 175], rx: 120, ry: 105, petals: 40 },
-  { node: [1085, 505], at: [1175, 440], rx: 80, ry: 70, petals: 14 },
-  { node: [905, 705], at: [990, 790], rx: 150, ry: 135, petals: 64 },
+  { node: [930, 335], at: [1030, 185], rx: 105, ry: 105, petals: 40 },
+  { node: [1010, 515], at: [1090, 455], rx: 65, ry: 60, petals: 16 },
+  { node: [905, 705], at: [985, 790], rx: 145, ry: 135, petals: 64 },
   { node: [575, 1240], at: [670, 1285], rx: 200, ry: 48, petals: 40 },
-  { node: [1010, 610], at: [1120, 650], rx: 70, ry: 60, petals: 12 },
+  { node: [1000, 625], at: [1095, 640], rx: 60, ry: 50, petals: 12 },
 ]
 
 const seeded = (seed: number) => () => {
@@ -125,7 +126,7 @@ function sketch(context: CanvasRenderingContext2D) {
     }
   }
 
-  // stems fade in from the left edge rather than starting as a cut
+  // stems fade in from the outer edge rather than starting as a cut
   const fade = context.createLinearGradient(0, 0, 170, 0)
   fade.addColorStop(0, 'rgba(0,0,0,0)')
   fade.addColorStop(1, 'rgba(0,0,0,1)')
@@ -138,6 +139,12 @@ function sketch(context: CanvasRenderingContext2D) {
   foot.addColorStop(0, 'rgba(0,0,0,1)')
   foot.addColorStop(1, 'rgba(0,0,0,0)')
   context.fillStyle = foot
+  context.fillRect(0, 0, WIDTH, HEIGHT)
+  // as does the stem that runs off the far side
+  const side = context.createLinearGradient(WIDTH - 130, 0, WIDTH, 0)
+  side.addColorStop(0, 'rgba(0,0,0,1)')
+  side.addColorStop(1, 'rgba(0,0,0,0)')
+  context.fillStyle = side
   context.fillRect(0, 0, WIDTH, HEIGHT)
   context.globalCompositeOperation = 'source-over'
 }
@@ -197,13 +204,6 @@ export function Collage() {
     <div className="collage" aria-hidden>
       {/* placeholder until the photo arrives: swap for an <img className="collage-photo"> */}
       <div className="collage-photo" />
-      <svg className="collage-clip" viewBox="0 0 60 130">
-        <mask id="collage-clip-wire">
-          <path d="M44 34 V96 A19 19 0 0 1 6 96 V26 A14 14 0 0 1 34 26 V88 A9 9 0 0 1 16 88 V42" fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" />
-          <path d="M44 34 V96 A19 19 0 0 1 6 96 V26 A14 14 0 0 1 34 26 V88 A9 9 0 0 1 16 88 V42" fill="none" stroke="#000" strokeWidth="2.2" strokeLinecap="round" />
-        </mask>
-        <rect width="60" height="130" mask="url(#collage-clip-wire)" />
-      </svg>
       <canvas ref={canvasRef} className="collage-ink" />
     </div>
   )
