@@ -59,8 +59,8 @@ a:focus-visible { outline: 1px solid var(--theme-accent); outline-offset: 6px; }
   image-rendering: pixelated;
   pointer-events: none;
 }
-@media (max-width: 760px) {
-  .orbits { right: 50%; top: auto; bottom: 2svh; width: min(92vw, 52svh); transform: translateX(50%); }
+@media (max-width: 1000px) {
+  .orbits { right: 50%; top: auto; bottom: 3svh; width: min(80vw, 44svh); transform: translateX(50%); }
 }
 .introduction { font-size: clamp(21px, 4vw, 28px); line-height: 1.3; font-weight: 400; letter-spacing: -0.025em; }
 .introduction h1 { color: var(--theme-text); font: inherit; margin-bottom: 8px; }
