@@ -1,10 +1,10 @@
-import { InkRings } from '@/components/ink-rings'
+import { Orbits } from '@/components/orbits'
 import { TextLink } from '@/components/text-link'
 
 export default function Home() {
   return (
     <main className="home">
-      <InkRings />
+      <Orbits />
       <div className="home-content">
         <header className="introduction">
           <h1><span className="intro-line intro-name">Ronish</span></h1>
