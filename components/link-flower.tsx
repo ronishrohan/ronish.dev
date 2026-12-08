@@ -1,80 +1,91 @@
 'use client'
 
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { motion, useSpring, useTransform, type MotionValue } from 'framer-motion'
+import { along, from, pencil, seeded, type Curve, type Stroke } from '@/components/sketch'
 
-// A small pencil flower that draws itself behind a link while it is hovered or
-// focused, in the same hand as the branch. One spring drives the whole thing:
-// each stroke owns a slice of it, so the flower un-draws in reverse and a
-// hover that is interrupted simply turns around from wherever the pencil is.
+// A sprig of the background branch, drawn behind a link while it is hovered or
+// focused: same pencil, same stems and flower heads, laid out to the width of
+// the word. The stem runs under the text from its first letter to a head past
+// its last, and longer words sprout side branches on the way. One spring
+// drives it all: each stroke owns a slice of it, so the sprig un-draws in
+// reverse and an interrupted hover turns around from wherever the pencil is.
 
-type Point = [number, number]
-type Stroke = { d: string; faint?: boolean }
-
-const seeded = (seed: number) => () => {
-  seed = (seed + 0x6d2b79f5) | 0
-  let value = Math.imul(seed ^ (seed >>> 15), 1 | seed)
-  value = (value + Math.imul(value ^ (value >>> 7), 61 | value)) ^ value
-  return ((value ^ (value >>> 14)) >>> 0) / 4294967296
-}
-
-// every link gets its own flower, drawn from its address
-function sketch(seed: string): Stroke[] {
+// width and em are in pixels, so the line is the same weight behind every link
+function sketch(seed: string, width: number, em: number): Stroke[] {
   let hash = 2166136261
   for (let index = 0; index < seed.length; index++) hash = Math.imul(hash ^ seed.charCodeAt(index), 16777619)
   const random = seeded(hash)
-  const number = (value: number) => value.toFixed(1)
-  const strokes: Stroke[] = []
+  // sized so the heads here match the small heads on the branch
+  const { stem, joint, head } = pencil(random, em / 110)
+  const middle = em // the drawing is two ems tall, centred on the text
 
-  // the heart: a small loop that overshoots where it closes
-  const begin = random() * 6
-  const heart: Point[] = []
-  for (let step = 0; step <= 14; step++) {
-    const angle = begin + (step / 14) * Math.PI * 2.2
-    const radius = 5.5 * (1 + 0.12 * Math.sin(angle * 2) + (step / 14) * 0.1)
-    heart.push([Math.cos(angle) * radius, Math.sin(angle) * radius])
-  }
-  strokes.push({ d: heart.map(([x, y], index) => `${index ? 'L' : 'M'}${number(x)} ${number(y)}`).join('') })
+  const spine: Curve = [
+    [-0.3 * em, middle + 0.5 * em],
+    [width * 0.35, middle + 0.64 * em],
+    [width * 0.7, middle + 0.52 * em],
+    [width - 0.05 * em, middle + 0.14 * em],
+  ]
+  const strokes = stem(spine, 2, 0, 0.5)
 
-  const petals = 5 + Math.floor(random() * 2)
-  const turn = random() * Math.PI * 2
-  for (let petal = 0; petal < petals; petal++) {
-    const angle = turn + (petal / petals) * Math.PI * 2 + (random() - 0.5) * 0.25
-    const [sin, cos] = [Math.sin(angle), Math.cos(angle)]
-    // petals are laid out pointing up, then turned into place
-    const at = (x: number, y: number) => `${number(x * cos - y * sin)} ${number(x * sin + y * cos)}`
-    const length = 34 + random() * 9
-    const width = length * (0.3 + random() * 0.1)
-    const lean = (random() - 0.5) * 5
-    strokes.push({
-      d: `M${at(-1.5, -5)}C${at(-width * (0.9 + random() * 0.3), -length * 0.3)} ${at(-width * 1.15, -length * 0.92)} ${at(lean, -length)}C${at(width * 1.15, -length * 0.92)} ${at(width * (0.9 + random() * 0.3), -length * 0.3)} ${at(1.5, -4)}`,
-    })
-    strokes.push({ d: `M${at(0, -6)}Q${at(lean * 1.4, -length * 0.4)} ${at(lean * 0.6, -length * 0.74)}`, faint: true })
+  // a side branch every couple of ems, alternately above and below the line
+  const branches = Math.floor(width / (2.4 * em))
+  for (let branch = 0; branch < branches; branch++) {
+    const t = (branch + 0.55 + random() * 0.2) / (branches + 0.9)
+    const up = branch % 2 === 0
+    const start = along(spine, t)
+    const node: [number, number] = [start[0] + (0.75 + random() * 0.25) * em, middle + (up ? -0.48 : 0.86) * em]
+    const twig = from(start, [0.35 * em, (up ? -0.1 : 0.12) * em], [node[0] - 0.3 * em, node[1] + (up ? 0.3 : -0.12) * em], node)
+    const starts = t * 0.5
+    strokes.push(...stem(twig, 1, starts, 0.2), joint(start, starts))
+    strokes.push(...head({ node, at: [node[0] + 0.3 * em, node[1] + (up ? -0.34 : 0.24) * em], rx: 0.4 * em, ry: 0.34 * em, florets: 4, starts: starts + 0.19 }))
   }
-  return strokes
+
+  strokes.push(...head({ node: spine[3], at: [width + 0.3 * em, middle - 0.22 * em], rx: 0.5 * em, ry: 0.46 * em, florets: 6, starts: 0.46 }))
+
+  // squeeze the timeline into 0..1 for the spring
+  const ends = Math.max(...strokes.map((stroke) => stroke.starts + stroke.spans))
+  return strokes.map((stroke) => ({ ...stroke, starts: Math.max(stroke.starts, 0) / ends, spans: stroke.spans / ends }))
 }
 
-function FlowerStroke({ stroke, progress, from, to }: { stroke: Stroke; progress: MotionValue<number>; from: number; to: number }) {
-  const pathLength = useTransform(progress, [from, to], [0, 1], { clamp: true })
-  const opacity = useTransform(progress, [from, from + 0.02], [0, 1], { clamp: true })
+function SprigStroke({ stroke, progress }: { stroke: Stroke; progress: MotionValue<number> }) {
+  const pathLength = useTransform(progress, [stroke.starts, stroke.starts + stroke.spans], [0, 1], { clamp: true })
+  const opacity = useTransform(progress, [stroke.starts, stroke.starts + 0.01], [0, 1], { clamp: true })
   return <motion.path d={stroke.d} className={stroke.faint ? 'link-flower-faint' : undefined} style={{ pathLength, opacity }} />
 }
 
 export function LinkFlower({ seed, drawn, still }: { seed: string; drawn: boolean; still: boolean }) {
-  const strokes = useMemo(() => sketch(seed), [seed])
-  const progress = useSpring(0, { stiffness: 110, damping: 22 })
+  const ref = useRef<SVGSVGElement>(null)
+  const [size, setSize] = useState<{ width: number; em: number } | null>(null)
+  const progress = useSpring(0, { stiffness: 60, damping: 19 })
+
+  // the drawing is fitted to the link, so it has to know how wide the word is
+  useEffect(() => {
+    const link = ref.current?.parentElement
+    if (!link) return
+    const measure = () => {
+      const width = link.offsetWidth
+      const em = parseFloat(getComputedStyle(link).fontSize)
+      setSize((current) => (current && current.width === width && current.em === em ? current : { width, em }))
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(link)
+    return () => observer.disconnect()
+  }, [])
 
   useEffect(() => {
     if (still) progress.jump(drawn ? 1 : 0)
     else progress.set(drawn ? 1 : 0)
   }, [drawn, still, progress])
 
+  const strokes = useMemo(() => (size ? sketch(seed, size.width, size.em) : []), [seed, size])
+
   return (
-    <svg className="link-flower" viewBox="-50 -50 100 100" aria-hidden>
-      {strokes.map((stroke, index) => {
-        const from = (index / strokes.length) * 0.62
-        return <FlowerStroke key={index} stroke={stroke} progress={progress} from={from} to={from + 0.38} />
-      })}
+    <svg ref={ref} className="link-flower" viewBox={size ? `0 0 ${size.width} ${size.em * 2}` : undefined} aria-hidden>
+      {strokes.map((stroke, index) => (
+        <SprigStroke key={`${size?.width}-${index}`} stroke={stroke} progress={progress} />
+      ))}
     </svg>
   )
 }
