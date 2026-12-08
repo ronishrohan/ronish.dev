@@ -1,4 +1,4 @@
-// The pencil shared by the background branch and the sprigs behind links:
+// The pencil shared by the background branch and the link hover experiments:
 // loose stems gone over twice, rings at the joints, and flower heads made of
 // bowed filaments ending in outlined florets, with the construction ellipse
 // left in. Sizes are in `unit`s so the same hand works at any scale.
@@ -116,5 +116,5 @@ export function pencil(random: () => number, unit = 1) {
     ]
   }
 
-  return { stem, joint, head, bud }
+  return { loop, stem, joint, head, bud }
 }
