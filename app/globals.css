@@ -58,8 +58,9 @@ a:focus-visible { outline: 1px solid var(--theme-accent); outline-offset: 6px; }
   overflow: visible;
   pointer-events: none;
   fill: none;
-  stroke: rgb(186 62 112);
+  stroke: var(--theme-text);
   stroke-width: var(--branch-line);
+  opacity: 0.26;
   stroke-linejoin: round;
 }
 .branch path {
@@ -87,7 +88,25 @@ a:focus-visible { outline: 1px solid var(--theme-accent); outline-offset: 6px; }
 .intro-previous { animation-delay: 320ms; }
 .intro-socials { animation-delay: 480ms; display: inline-flex; flex-wrap: wrap; justify-content: flex-start; gap: 24px; }
 .home a { display: inline-block; color: var(--theme-text); font-weight: inherit; text-decoration: none; }
-.home a:hover { text-decoration: underline; text-decoration-color: var(--theme-accent); }
+/* hover and keyboard focus: a pencil flower draws itself behind the link (see LinkFlower) */
+.link-flower {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: -1;
+  width: 2.7em;
+  height: 2.7em;
+  translate: -50% -50%;
+  overflow: visible;
+  pointer-events: none;
+  fill: none;
+  stroke: var(--theme-text);
+  stroke-width: 1.4;
+  opacity: 0.42;
+}
+.link-flower-faint { stroke-width: 1.1; stroke-opacity: 0.6; }
+.social-links .link-flower { width: 3.2em; height: 3.2em; stroke-width: 2; }
+.social-links .link-flower-faint { stroke-width: 1.5; }
 /* keyboard focus: a soft highlight that springs from link to link (see TextLink) */
 .text-link { position: relative; }
 .text-link:focus-visible { outline: none; }

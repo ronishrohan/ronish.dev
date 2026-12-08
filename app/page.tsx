@@ -11,8 +11,8 @@ export default function Home() {
           <p><span className="intro-line intro-role">Engineer</span></p>
           <p className="intro-description">
             <span className="intro-fragment"><span className="intro-line intro-about">Making software feel better, one step at a time</span></span>
-            <span className="intro-fragment"><span className="intro-line intro-work"><TextLink href="https://orchestrator.inc/">@Orchestrator</TextLink></span></span>
-            <span className="intro-fragment"><span className="intro-line intro-previous"><TextLink href="https://ghost.ai">@Ghost</TextLink></span></span>
+            <span className="intro-fragment"><span className="intro-line intro-work">Currently <TextLink href="https://orchestrator.inc/">@Orchestrator</TextLink></span></span>
+            <span className="intro-fragment"><span className="intro-line intro-previous">Previously <TextLink href="https://ghost.ai">@Ghost</TextLink></span></span>
           </p>
           <nav aria-label="Social links" className="social-links">
             <span className="intro-line intro-socials">

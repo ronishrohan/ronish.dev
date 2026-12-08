@@ -1,7 +1,8 @@
 'use client'
 
-import { useId, useSyncExternalStore, type ReactNode } from 'react'
+import { useId, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { motion, useReducedMotion, type HTMLMotionProps } from 'framer-motion'
+import { LinkFlower } from '@/components/link-flower'
 
 // Which link holds keyboard focus. Shared across links so the highlight leaves
 // one and enters the next in the same render, letting it glide between them.
@@ -29,6 +30,7 @@ type TextLinkProps = Omit<HTMLMotionProps<'a'>, 'children'> & { children: ReactN
 export function TextLink({ children, onFocus, onBlur, ...props }: TextLinkProps) {
   const reduceMotion = useReducedMotion()
   const id = useId()
+  const [hovered, setHovered] = useState(false)
   const isFocused = useSyncExternalStore(
     subscribe,
     () => focused === id,
@@ -40,6 +42,8 @@ export function TextLink({ children, onFocus, onBlur, ...props }: TextLinkProps)
       {...props}
       className="text-link"
       data-text-link=""
+      onHoverStart={() => setHovered(true)}
+      onHoverEnd={() => setHovered(false)}
       onFocus={(event) => {
         if (event.currentTarget.matches(':focus-visible')) setFocused(id)
         onFocus?.(event)
@@ -63,6 +67,7 @@ export function TextLink({ children, onFocus, onBlur, ...props }: TextLinkProps)
           transition={reduceMotion ? { duration: 0 } : spring}
         />
       )}
+      <LinkFlower seed={typeof props.href === 'string' ? props.href : id} drawn={hovered || isFocused} still={Boolean(reduceMotion)} />
       {children}
     </motion.a>
   )
