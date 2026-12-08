@@ -88,7 +88,7 @@ a:focus-visible { outline: 1px solid var(--theme-accent); outline-offset: 6px; }
 .intro-previous { animation-delay: 320ms; }
 .intro-socials { animation-delay: 480ms; display: inline-flex; flex-wrap: wrap; justify-content: flex-start; gap: 24px; }
 .home a { display: inline-block; color: var(--theme-text); font-weight: inherit; text-decoration: none; }
-/* hover and keyboard focus: a sprig of the branch draws itself behind the link, as wide as the word (see LinkFlower) */
+/* hover and keyboard focus: a garland from the branch draws itself behind the link, as wide as the word (see LinkFlower) */
 .link-flower {
   position: absolute;
   left: 0;
@@ -101,11 +101,11 @@ a:focus-visible { outline: 1px solid var(--theme-accent); outline-offset: 6px; }
   pointer-events: none;
   fill: none;
   stroke: var(--theme-text);
-  stroke-width: 1;
+  stroke-width: 0.04em;
   stroke-linejoin: round;
   opacity: 0.4;
 }
-.link-flower-faint { stroke-width: 0.7; stroke-opacity: 0.55; }
+.link-flower-faint { stroke-width: 0.028em; stroke-opacity: 0.55; }
 /* keyboard focus: a soft highlight that springs from link to link (see TextLink) */
 .text-link { position: relative; }
 .text-link:focus-visible { outline: none; }

@@ -2,46 +2,42 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { motion, useSpring, useTransform, type MotionValue } from 'framer-motion'
-import { along, from, pencil, seeded, type Curve, type Stroke } from '@/components/sketch'
+import { along, pencil, seeded, type Curve, type Point, type Stroke } from '@/components/sketch'
 
-// A sprig of the background branch, drawn behind a link while it is hovered or
-// focused: same pencil, same stems and flower heads, laid out to the width of
-// the word. The stem runs under the text from its first letter to a head past
-// its last, and longer words sprout side branches on the way. One spring
-// drives it all: each stroke owns a slice of it, so the sprig un-draws in
-// reverse and an interrupted hover turns around from wherever the pencil is.
+// A garland from the background branch, drawn behind a link while it is hovered
+// or focused: same pencil, same stems and flower heads. It is mirrored about
+// the middle of the word: two stems set off from the centre under the text,
+// carry leaves in evenly spaced pairs, and each end in a fanned head beside the word. One
+// spring drives it all: each stroke owns a slice of it, so it grows from the
+// centre outward, un-draws back to the centre, and an interrupted hover turns
+// around from wherever the pencil is.
 
 // width and em are in pixels, so the line is the same weight behind every link
 function sketch(seed: string, width: number, em: number): Stroke[] {
   let hash = 2166136261
   for (let index = 0; index < seed.length; index++) hash = Math.imul(hash ^ seed.charCodeAt(index), 16777619)
-  const random = seeded(hash)
   // sized so the heads here match the small heads on the branch
-  const { stem, joint, head } = pencil(random, em / 110)
+  const { stem, joint, head, bud } = pencil(seeded(hash), em / 110)
   const middle = em // the drawing is two ems tall, centred on the text
+  const centre: Point = [width / 2, middle + 0.64 * em]
+  const strokes: Stroke[] = [joint(centre, 0)]
+  // the stem clears the word before turning up; a very short word still gets room for a leaf
+  const end = Math.max(width / 2 + 0.18 * em, 0.78 * em)
+  const pairs = Math.max(1, Math.round(end / (0.85 * em)))
 
-  const spine: Curve = [
-    [-0.3 * em, middle + 0.5 * em],
-    [width * 0.35, middle + 0.64 * em],
-    [width * 0.7, middle + 0.52 * em],
-    [width - 0.05 * em, middle + 0.14 * em],
-  ]
-  const strokes = stem(spine, 2, 0, 0.5)
-
-  // a side branch every couple of ems, alternately above and below the line
-  const branches = Math.floor(width / (2.4 * em))
-  for (let branch = 0; branch < branches; branch++) {
-    const t = (branch + 0.55 + random() * 0.2) / (branches + 0.9)
-    const up = branch % 2 === 0
-    const start = along(spine, t)
-    const node: [number, number] = [start[0] + (0.75 + random() * 0.25) * em, middle + (up ? -0.48 : 0.86) * em]
-    const twig = from(start, [0.35 * em, (up ? -0.1 : 0.12) * em], [node[0] - 0.3 * em, node[1] + (up ? 0.3 : -0.12) * em], node)
-    const starts = t * 0.5
-    strokes.push(...stem(twig, 1, starts, 0.2), joint(start, starts))
-    strokes.push(...head({ node, at: [node[0] + 0.3 * em, node[1] + (up ? -0.34 : 0.24) * em], rx: 0.4 * em, ry: 0.34 * em, florets: 4, starts: starts + 0.19 }))
+  for (const side of [-1, 1]) {
+    const out = (distance: number) => width / 2 + side * distance
+    const spine: Curve = [centre, [out(end * 0.45), middle + 0.72 * em], [out(end - 0.04 * em), middle + 0.7 * em], [out(end), middle + 0.3 * em]]
+    strokes.push(...stem(spine, 1, 0, 0.5))
+    // leaves in pairs along the stem, pointing the way it grows
+    for (let index = 0; index < pairs; index++) {
+      const t = ((index + 0.8) / (pairs + 0.8)) * 0.78
+      const [x, y] = along(spine, t)
+      strokes.push(...bud([x, y], [x + side * 0.25 * em, y + 0.13 * em], t * 0.5))
+      strokes.push(...bud([x, y], [x + side * 0.25 * em, y - 0.1 * em], t * 0.5 + 0.02))
+    }
+    strokes.push(...head({ node: spine[3], at: [out(end + 0.1 * em), middle - 0.12 * em], rx: 0.27 * em, ry: 0.4 * em, florets: 5, starts: 0.46, even: true }))
   }
-
-  strokes.push(...head({ node: spine[3], at: [width + 0.3 * em, middle - 0.22 * em], rx: 0.5 * em, ry: 0.46 * em, florets: 6, starts: 0.46 }))
 
   // squeeze the timeline into 0..1 for the spring
   const ends = Math.max(...strokes.map((stroke) => stroke.starts + stroke.spans))
