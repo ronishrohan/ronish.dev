@@ -88,22 +88,24 @@ a:focus-visible { outline: 1px solid var(--theme-accent); outline-offset: 6px; }
 .intro-previous { animation-delay: 320ms; }
 .intro-socials { animation-delay: 480ms; display: inline-flex; flex-wrap: wrap; justify-content: flex-start; gap: 24px; }
 .home a { display: inline-block; color: var(--theme-text); font-weight: inherit; text-decoration: none; }
-/* links that draw a rectangle on hover and keyboard focus (see FrameLink). Padding with a matching negative
-   margin gives the hit area and the rectangle room without moving anything. */
-.frame-link { --pad-x: 0.35em; --pad-y: 0.15em; position: relative; padding: var(--pad-y) var(--pad-x); margin: calc(-1 * var(--pad-y)) calc(-1 * var(--pad-x)); }
-.frame-link:focus-visible { outline: none; }
-/* hidden, it's blurred and fringed like the intro text before it develops; FrameLink animates it to a sharp line */
-.frame {
+/* links that lay a soft fill behind themselves on hover and keyboard focus (see FillLink). Padding with a
+   matching negative margin gives the hit area and the fill room without moving anything; isolation keeps the
+   fill behind the text but in front of the page. */
+.fill-link { --pad-x: 0.35em; --pad-y: 0.15em; position: relative; isolation: isolate; padding: var(--pad-y) var(--pad-x); margin: calc(-1 * var(--pad-y)) calc(-1 * var(--pad-x)); border-radius: 3px; }
+.fill-link:focus-visible { outline: 1px solid var(--theme-accent); outline-offset: 0; }
+/* hidden, it's blurred and fringed like the intro text before it develops; FillLink resolves it to a crisp fill */
+.fill {
   position: absolute;
   inset: 0;
-  border: 1px solid color-mix(in srgb, var(--theme-text) 40%, transparent);
-  border-radius: 2px;
+  z-index: -1;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--theme-text) 8%, transparent);
   pointer-events: none;
   opacity: 0;
-  filter: drop-shadow(-2.5px 0px 0px rgba(164, 92, 255, 0.55)) drop-shadow(2.5px 0px 0px rgba(255, 95, 168, 0.55)) blur(5px);
+  filter: drop-shadow(-3px 0px 0px rgba(164, 92, 255, 0.5)) drop-shadow(3px 0px 0px rgba(255, 95, 168, 0.5)) blur(8px);
 }
 /* neighbouring socials: hit areas reach halfway into the gap, so they meet */
-.social-links .frame-link { --pad-x: 12px; --pad-y: 4px; }
+.social-links .fill-link { --pad-x: 12px; --pad-y: 4px; }
 .social-links { margin-top: 28px; font-size: 17px; }
 .home-writing { margin-top: 48px; font-size: 17px; line-height: 1.3; letter-spacing: -0.025em; }
 .home-writing h2 { font: inherit; margin-bottom: 12px; }

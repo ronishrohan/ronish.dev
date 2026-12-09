@@ -1,4 +1,4 @@
-import { FrameLink } from './frame-link'
+import { FillLink } from './fill-link'
 
 interface Post {
   slug: string
@@ -11,7 +11,7 @@ export function BlogList({ posts }: { posts: Post[] }) {
     <ul className="writing-index">
       {posts.map((post) => (
         <li key={post.slug}>
-          <FrameLink href={`/blog/${post.slug}`}>{post.title}</FrameLink>
+          <FillLink href={`/blog/${post.slug}`}>{post.title}</FillLink>
           <span>{post.date}</span>
         </li>
       ))}

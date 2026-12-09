@@ -1,5 +1,5 @@
 import { Branch } from '@/components/branch'
-import { FrameLink } from '@/components/frame-link'
+import { FillLink } from '@/components/fill-link'
 import { formatPostDate, getAllPosts } from '@/lib/blog'
 
 export default async function Home() {
@@ -14,14 +14,14 @@ export default async function Home() {
           <p><span className="intro-line intro-role">Engineer</span></p>
           <p className="intro-description">
             <span className="intro-fragment"><span className="intro-line intro-about">Making software feel better, one step at a time</span></span>
-            <span className="intro-fragment"><span className="intro-line intro-work">Currently <FrameLink href="https://orchestrator.inc/">@Orchestrator</FrameLink></span></span>
-            <span className="intro-fragment"><span className="intro-line intro-previous">Previously <FrameLink href="https://ghost.ai">@Ghost</FrameLink></span></span>
+            <span className="intro-fragment"><span className="intro-line intro-work">Currently <FillLink href="https://orchestrator.inc/">@Orchestrator</FillLink></span></span>
+            <span className="intro-fragment"><span className="intro-line intro-previous">Previously <FillLink href="https://ghost.ai">@Ghost</FillLink></span></span>
           </p>
           <nav aria-label="Social links" className="social-links">
             <span className="intro-line intro-socials">
-              <FrameLink href="https://github.com/ronishrohan">GitHub</FrameLink>
-              <FrameLink href="https://x.com/ronish1o">X</FrameLink>
-              <FrameLink href="https://discord.com/users/769140296939470859">Discord</FrameLink>
+              <FillLink href="https://github.com/ronishrohan">GitHub</FillLink>
+              <FillLink href="https://x.com/ronish1o">X</FillLink>
+              <FillLink href="https://discord.com/users/769140296939470859">Discord</FillLink>
             </span>
           </nav>
         </header>
@@ -33,10 +33,10 @@ export default async function Home() {
                 <li key={post.slug}>
                   {/* rows continue the intro stagger after the socials; the whole row, date included, is the link */}
                   <span className="intro-line" style={{ animationDelay: `${600 + index * 40}ms` }}>
-                    <FrameLink className="home-post" href={`/blog/${post.slug}`}>
+                    <FillLink className="home-post" href={`/blog/${post.slug}`}>
                       <span>{post.title}</span>
                       <time dateTime={post.date}>{formatPostDate(post.date)}</time>
-                    </FrameLink>
+                    </FillLink>
                   </span>
                 </li>
               ))}
