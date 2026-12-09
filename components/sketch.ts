@@ -1,4 +1,4 @@
-// The pencil shared by the background branch and the link hover experiments:
+// The pencil shared by the background branch and the buds on hovered links:
 // loose stems gone over twice, rings at the joints, and flower heads made of
 // bowed filaments ending in outlined florets, with the construction ellipse
 // left in. Sizes are in `unit`s so the same hand works at any scale.
@@ -7,8 +7,7 @@ export type Point = [number, number]
 export type Curve = [Point, Point, Point, Point]
 // starts and spans are fractions of the whole drawing, for drawing it in order
 export type Stroke = { d: string; starts: number; spans: number; faint?: boolean }
-// even: fan the florets out evenly across the far side of the head, instead of scattering them through it
-export type Head = { node: Point; at: Point; rx: number; ry: number; florets: number; starts: number; even?: boolean }
+export type Head = { node: Point; at: Point; rx: number; ry: number; florets: number; starts: number }
 
 export const along = ([a, b, c, d]: Curve, t: number): Point => {
   const u = 1 - t
@@ -70,21 +69,20 @@ export function pencil(random: () => number, unit = 1) {
   // the ring where a branch leaves its parent
   const joint = ([x, y]: Point, starts: number): Stroke => ({ d: loop(x, y, 11 * unit, 6 * unit, random() * 3), starts, spans: 0.06, faint: true })
 
-  const head = ({ node, at, rx, ry, florets, starts: opens, even }: Head): Stroke[] => {
-    const facing = Math.atan2(at[1] - node[1], at[0] - node[0])
+  const head = ({ node, at, rx, ry, florets, starts: opens }: Head): Stroke[] => {
     // construction first: the ellipse the head is fitted into, and the ring at its node
     const strokes: Stroke[] = [
       { d: loop(at[0], at[1], rx + 14 * unit, ry + 14 * unit, 0), starts: opens - 0.04, spans: 0.2, faint: true },
       { d: loop(node[0], node[1], 10 * unit, 7 * unit, random() * 3), starts: opens, spans: 0.05 },
     ]
     for (let floret = 0; floret < florets; floret++) {
-      const angle = even ? facing + (florets > 1 ? floret / (florets - 1) - 0.5 : 0) * 3.3 + (random() - 0.5) * 0.12 : random() * Math.PI * 2
-      const reach = even ? 0.86 + random() * 0.14 : Math.sqrt(0.08 + random() * 0.92)
+      const angle = random() * Math.PI * 2
+      const reach = Math.sqrt(0.08 + random() * 0.92)
       const x = at[0] + Math.cos(angle) * rx * reach
       const y = at[1] + Math.sin(angle) * ry * reach
-      const starts = opens + (even ? Math.abs(floret - (florets - 1) / 2) * 0.03 : random() * 0.1)
+      const starts = opens + random() * 0.1
       // a filament from the node out to the floret, bowed a little
-      const bow = (random() - 0.5) * (even ? 14 : 60) * unit
+      const bow = (random() - 0.5) * 60 * unit
       const points: Point[] = []
       for (let step = 0; step <= 12; step++) {
         const t = step / 12
@@ -92,10 +90,10 @@ export function pencil(random: () => number, unit = 1) {
         points.push([node[0] + (x - node[0]) * t + lift, node[1] + (y - node[1]) * t - lift * 0.4])
       }
       strokes.push({ d: path(points), starts, spans: 0.14 })
-      const size = (even ? 9 + random() * 4 : 9 + random() * 13) * unit
+      const size = (9 + random() * 13) * unit
       const tilt = Math.atan2(y - node[1], x - node[0])
       strokes.push({ d: loop(x, y, size * 1.25, size * 0.8, tilt), starts: starts + 0.13, spans: 0.08 })
-      if (!even && random() < 0.4) strokes.push({ d: loop(x, y, size * 0.55, size * 0.35, tilt + 0.4), starts: starts + 0.17, spans: 0.06, faint: true })
+      if (random() < 0.4) strokes.push({ d: loop(x, y, size * 0.55, size * 0.35, tilt + 0.4), starts: starts + 0.17, spans: 0.06, faint: true })
     }
     return strokes
   }
@@ -116,5 +114,5 @@ export function pencil(random: () => number, unit = 1) {
     ]
   }
 
-  return { loop, stem, joint, head, bud }
+  return { stem, joint, head, bud }
 }

@@ -88,9 +88,26 @@ a:focus-visible { outline: 1px solid var(--theme-accent); outline-offset: 6px; }
 .intro-previous { animation-delay: 320ms; }
 .intro-socials { animation-delay: 480ms; display: inline-flex; flex-wrap: wrap; justify-content: flex-start; gap: 24px; }
 .home a { display: inline-block; color: var(--theme-text); font-weight: inherit; text-decoration: none; }
-.home a:hover { text-decoration: underline; }
+/* hover and keyboard focus: buds come up off the letters (see LinkSprouts); the box is one pixel, overflowing, so they're laid out in link pixels */
+.link-sprouts {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: -1;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  pointer-events: none;
+  fill: none;
+  stroke: var(--theme-text);
+  stroke-width: 0.04em;
+  stroke-linejoin: round;
+  opacity: 0.6;
+}
+.link-sprouts-faint { stroke-width: 0.028em; stroke-opacity: 0.55; }
 /* keyboard focus: a soft highlight that springs from link to link (see TextLink) */
-.text-link { position: relative; }
+/* its own layer, so the buds and highlight (z-index -1) sit behind its text but never behind the page */
+.text-link { position: relative; isolation: isolate; }
 .text-link:focus-visible { outline: none; }
 .text-link-focus {
   position: absolute;
