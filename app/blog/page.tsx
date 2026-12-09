@@ -1,5 +1,5 @@
 import { BlogList } from '@/components/blog-list'
-import { getAllPosts } from '@/lib/blog'
+import { formatPostDate, getAllPosts } from '@/lib/blog'
 import type { Metadata } from 'next'
 
 const blogDesc =
@@ -29,14 +29,6 @@ export const metadata: Metadata = {
   },
 }
 
-function formatDate(iso: string) {
-  return new Date(iso).toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-  })
-}
-
 export default async function BlogPage() {
   const posts = await getAllPosts()
 
@@ -51,7 +43,7 @@ export default async function BlogPage() {
           posts={posts.map((p) => ({
             slug: p.slug,
             title: p.title,
-            date: formatDate(p.date),
+            date: formatPostDate(p.date),
           }))}
         />
       )}

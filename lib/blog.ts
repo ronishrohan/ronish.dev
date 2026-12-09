@@ -33,6 +33,14 @@ const processor = unified()
   .use(rehypeRaw)
   .use(rehypeStringify)
 
+export function formatPostDate(iso: string) {
+  return new Date(iso).toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+  })
+}
+
 export async function getAllPosts(): Promise<BlogMeta[]> {
   const files = fs.readdirSync(BLOG_DIR).filter((f) => f.endsWith('.md'))
   const posts: BlogMeta[] = files.map((file) => {

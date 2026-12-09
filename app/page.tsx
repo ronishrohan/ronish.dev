@@ -1,6 +1,9 @@
 import { Branch } from '@/components/branch'
+import { formatPostDate, getAllPosts } from '@/lib/blog'
 
-export default function Home() {
+export default async function Home() {
+  const posts = await getAllPosts()
+
   return (
     <main className="home">
       <Branch />
@@ -21,6 +24,22 @@ export default function Home() {
             </span>
           </nav>
         </header>
+        {posts.length > 0 && (
+          <section aria-labelledby="writing-heading" className="home-writing">
+            <h2 id="writing-heading"><span className="intro-line" style={{ animationDelay: '560ms' }}>Writing</span></h2>
+            <ul>
+              {posts.map((post, index) => (
+                <li key={post.slug}>
+                  {/* rows continue the intro stagger after the socials */}
+                  <span className="intro-line home-post" style={{ animationDelay: `${600 + index * 40}ms` }}>
+                    <a href={`/blog/${post.slug}`}>{post.title}</a>
+                    <time dateTime={post.date}>{formatPostDate(post.date)}</time>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </div>
     </main>
   )
