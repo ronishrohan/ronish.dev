@@ -88,15 +88,31 @@ a:focus-visible { outline: 1px solid var(--theme-accent); outline-offset: 6px; }
 .intro-previous { animation-delay: 320ms; }
 .intro-socials { animation-delay: 480ms; display: inline-flex; flex-wrap: wrap; justify-content: flex-start; gap: 24px; }
 .home a { display: inline-block; color: var(--theme-text); font-weight: inherit; text-decoration: none; }
-/* the part of a link that re-develops on hover and focus (see DevelopLink) */
-.develop { display: inline-block; }
+/* links that draw a rectangle on hover and keyboard focus (see FrameLink). Padding with a matching negative
+   margin gives the hit area and the rectangle room without moving anything. */
+.frame-link { --pad-x: 0.35em; --pad-y: 0.15em; position: relative; padding: var(--pad-y) var(--pad-x); margin: calc(-1 * var(--pad-y)) calc(-1 * var(--pad-x)); }
+.frame-link:focus-visible { outline: none; }
+/* hidden, it's blurred and fringed like the intro text before it develops; FrameLink animates it to a sharp line */
+.frame {
+  position: absolute;
+  inset: 0;
+  border: 1px solid color-mix(in srgb, var(--theme-text) 40%, transparent);
+  border-radius: 2px;
+  pointer-events: none;
+  opacity: 0;
+  filter: drop-shadow(-2.5px 0px 0px rgba(164, 92, 255, 0.55)) drop-shadow(2.5px 0px 0px rgba(255, 95, 168, 0.55)) blur(5px);
+}
+/* neighbouring socials: hit areas reach halfway into the gap, so they meet */
+.social-links .frame-link { --pad-x: 12px; --pad-y: 4px; }
 .social-links { margin-top: 28px; font-size: 17px; }
 .home-writing { margin-top: 48px; font-size: 17px; line-height: 1.3; letter-spacing: -0.025em; }
 .home-writing h2 { font: inherit; margin-bottom: 12px; }
-.home-writing ul { display: flex; flex-direction: column; gap: 8px; }
+/* rows touch: each row's own padding makes the spacing, so there's no gap between hit areas */
+.home-writing ul { display: flex; flex-direction: column; margin-block: -4px; }
+.home-writing .intro-line { display: block; }
 /* title on the left, date on the right; a long title wraps rather than pushing the date off */
-.home-post { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 24px; width: 100%; }
-.home-post time { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.home-writing .home-post { --pad-x: 10px; --pad-y: 4px; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 24px; margin-block: 0; }
+.home-post time { color: var(--theme-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .blog-shell { width: min(100% - 48px, 640px); margin: 0 auto; padding-block: 64px; font-size: 17px; }
 .blog-nav { display: flex; justify-content: center; gap: 24px; margin-bottom: 48px; }
 .blog-nav a { color: var(--theme-text); }
@@ -128,8 +144,8 @@ a:focus-visible { outline: 1px solid var(--theme-accent); outline-offset: 6px; }
   .intro-description { line-height: 1.4; }
   .blog-shell { padding-block: 36px; }
   /* narrow screens: the date sits under its title instead of squeezing it */
-  .home-writing ul { gap: 14px; }
-  .home-post { grid-template-columns: minmax(0, 1fr); row-gap: 2px; }
+  .home-writing ul { margin-block: -7px; }
+  .home-writing .home-post { --pad-y: 7px; grid-template-columns: minmax(0, 1fr); row-gap: 2px; }
 }
 
 .prose {

@@ -1,5 +1,5 @@
 import { Branch } from '@/components/branch'
-import { DevelopLink } from '@/components/develop-link'
+import { FrameLink } from '@/components/frame-link'
 import { formatPostDate, getAllPosts } from '@/lib/blog'
 
 export default async function Home() {
@@ -14,14 +14,14 @@ export default async function Home() {
           <p><span className="intro-line intro-role">Engineer</span></p>
           <p className="intro-description">
             <span className="intro-fragment"><span className="intro-line intro-about">Making software feel better, one step at a time</span></span>
-            <span className="intro-fragment"><span className="intro-line intro-work">Currently <DevelopLink href="https://orchestrator.inc/">@Orchestrator</DevelopLink></span></span>
-            <span className="intro-fragment"><span className="intro-line intro-previous">Previously <DevelopLink href="https://ghost.ai">@Ghost</DevelopLink></span></span>
+            <span className="intro-fragment"><span className="intro-line intro-work">Currently <FrameLink href="https://orchestrator.inc/">@Orchestrator</FrameLink></span></span>
+            <span className="intro-fragment"><span className="intro-line intro-previous">Previously <FrameLink href="https://ghost.ai">@Ghost</FrameLink></span></span>
           </p>
           <nav aria-label="Social links" className="social-links">
             <span className="intro-line intro-socials">
-              <DevelopLink href="https://github.com/ronishrohan">GitHub</DevelopLink>
-              <DevelopLink href="https://x.com/ronish1o">X</DevelopLink>
-              <DevelopLink href="https://discord.com/users/769140296939470859">Discord</DevelopLink>
+              <FrameLink href="https://github.com/ronishrohan">GitHub</FrameLink>
+              <FrameLink href="https://x.com/ronish1o">X</FrameLink>
+              <FrameLink href="https://discord.com/users/769140296939470859">Discord</FrameLink>
             </span>
           </nav>
         </header>
@@ -31,10 +31,12 @@ export default async function Home() {
             <ul>
               {posts.map((post, index) => (
                 <li key={post.slug}>
-                  {/* rows continue the intro stagger after the socials */}
-                  <span className="intro-line home-post" style={{ animationDelay: `${600 + index * 40}ms` }}>
-                    <DevelopLink href={`/blog/${post.slug}`}>{post.title}</DevelopLink>
-                    <time dateTime={post.date}>{formatPostDate(post.date)}</time>
+                  {/* rows continue the intro stagger after the socials; the whole row, date included, is the link */}
+                  <span className="intro-line" style={{ animationDelay: `${600 + index * 40}ms` }}>
+                    <FrameLink className="home-post" href={`/blog/${post.slug}`}>
+                      <span>{post.title}</span>
+                      <time dateTime={post.date}>{formatPostDate(post.date)}</time>
+                    </FrameLink>
                   </span>
                 </li>
               ))}
