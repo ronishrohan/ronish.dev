@@ -45,7 +45,7 @@ a:focus-visible { outline: 1px solid var(--theme-accent); outline-offset: 6px; }
 .home::before { content: ""; flex: 1; }
 .home::after { content: ""; flex: 3; }
 .home-content { position: relative; z-index: 1; width: min(100%, 583px); margin-left: calc((100% - min(100%, 583px)) / 4); }
-/* sketched branch in the background (see Branch); it draws itself once the intro text has settled */
+/* sketched branch in the background, different every load (see Branch); it draws itself once the intro text has settled */
 .branch {
   --branch-line: 1.8;
   position: fixed;
@@ -66,7 +66,7 @@ a:focus-visible { outline: 1px solid var(--theme-accent); outline-offset: 6px; }
 .branch path {
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
-  animation: branch-draw calc(var(--spans) * 3600ms) calc(2100ms + var(--starts) * 3600ms) forwards cubic-bezier(.3,.5,.4,1);
+  animation: branch-draw calc(var(--spans) * 3600ms) calc(2100ms + var(--starts) * 3600ms - var(--late-by, 0ms)) forwards cubic-bezier(.3,.5,.4,1);
 }
 .branch-faint { opacity: 0.5; stroke-width: calc(var(--branch-line) * 0.7); }
 @keyframes branch-draw {
