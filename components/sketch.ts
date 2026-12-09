@@ -1,13 +1,13 @@
-// The pencil shared by the background branch and the buds on hovered links:
-// loose stems gone over twice, rings at the joints, and flower heads made of
-// bowed filaments ending in outlined florets, with the construction ellipse
-// left in. Sizes are in `unit`s so the same hand works at any scale.
+// The pencil the background branch is drawn with: loose stems gone over
+// twice, rings at the joints, flower heads made of bowed filaments ending in
+// outlined florets with the construction ellipse left in, leaves, and buds. Sizes are in `unit`s so the same hand works at any scale.
 
 export type Point = [number, number]
 export type Curve = [Point, Point, Point, Point]
 // starts and spans are fractions of the whole drawing, for drawing it in order
 export type Stroke = { d: string; starts: number; spans: number; faint?: boolean }
-export type Head = { node: Point; at: Point; rx: number; ry: number; florets: number; starts: number }
+// tilt turns the head's ellipse; bloom scales its florets
+export type Head = { node: Point; at: Point; rx: number; ry: number; florets: number; starts: number; tilt?: number; bloom?: number }
 
 export const along = ([a, b, c, d]: Curve, t: number): Point => {
   const u = 1 - t
@@ -69,17 +69,18 @@ export function pencil(random: () => number, unit = 1) {
   // the ring where a branch leaves its parent
   const joint = ([x, y]: Point, starts: number): Stroke => ({ d: loop(x, y, 11 * unit, 6 * unit, random() * 3), starts, spans: 0.06, faint: true })
 
-  const head = ({ node, at, rx, ry, florets, starts: opens }: Head): Stroke[] => {
+  const head = ({ node, at, rx, ry, florets, starts: opens, tilt = 0, bloom = 1 }: Head): Stroke[] => {
     // construction first: the ellipse the head is fitted into, and the ring at its node
     const strokes: Stroke[] = [
-      { d: loop(at[0], at[1], rx + 14 * unit, ry + 14 * unit, 0), starts: opens - 0.04, spans: 0.2, faint: true },
+      { d: loop(at[0], at[1], rx + 14 * unit, ry + 14 * unit, tilt), starts: opens - 0.04, spans: 0.2, faint: true },
       { d: loop(node[0], node[1], 10 * unit, 7 * unit, random() * 3), starts: opens, spans: 0.05 },
     ]
     for (let floret = 0; floret < florets; floret++) {
       const angle = random() * Math.PI * 2
       const reach = Math.sqrt(0.08 + random() * 0.92)
-      const x = at[0] + Math.cos(angle) * rx * reach
-      const y = at[1] + Math.sin(angle) * ry * reach
+      const [acrossX, acrossY] = [Math.cos(angle) * rx * reach, Math.sin(angle) * ry * reach]
+      const x = at[0] + acrossX * Math.cos(tilt) - acrossY * Math.sin(tilt)
+      const y = at[1] + acrossX * Math.sin(tilt) + acrossY * Math.cos(tilt)
       const starts = opens + random() * 0.1
       // a filament from the node out to the floret, bowed a little
       const bow = (random() - 0.5) * 60 * unit
@@ -90,13 +91,53 @@ export function pencil(random: () => number, unit = 1) {
         points.push([node[0] + (x - node[0]) * t + lift, node[1] + (y - node[1]) * t - lift * 0.4])
       }
       strokes.push({ d: path(points), starts, spans: 0.14 })
-      const size = (9 + random() * 13) * unit
-      const tilt = Math.atan2(y - node[1], x - node[0])
-      strokes.push({ d: loop(x, y, size * 1.25, size * 0.8, tilt), starts: starts + 0.13, spans: 0.08 })
-      if (random() < 0.4) strokes.push({ d: loop(x, y, size * 0.55, size * 0.35, tilt + 0.4), starts: starts + 0.17, spans: 0.06, faint: true })
+      const size = (9 + random() * 13) * unit * bloom
+      const facing = Math.atan2(y - node[1], x - node[0])
+      strokes.push({ d: loop(x, y, size * 1.25, size * 0.8, facing), starts: starts + 0.13, spans: 0.08 })
+      if (random() < 0.4) strokes.push({ d: loop(x, y, size * 0.55, size * 0.35, facing + 0.4), starts: starts + 0.17, spans: 0.06, faint: true })
     }
     return strokes
   }
 
-  return { stem, joint, head }
+  // a leaf on a short stalk: up one bowed edge to the tip and back down the other, overshooting where it
+  // closes, with a faint midrib. Broadest a little below the middle, like a real leaf.
+  const leaf = ([x, y]: Point, angle: number, length: number, width: number, starts: number): Stroke[] => {
+    const lean = (random() - 0.5) * 0.35
+    const phase = random() * 6
+    const stalk = 0.2
+    const place = (along: number, across: number): Point => {
+      const bend = lean * along * along * length
+      return [x + along * length * Math.cos(angle) - (across + bend) * Math.sin(angle), y + along * length * Math.sin(angle) + (across + bend) * Math.cos(angle)]
+    }
+    // blade runs from 0 (where the stalk ends) to 1 (the tip)
+    const blade = (at: number) => stalk + at * (1 - stalk)
+    const edge = (at: number) => width * Math.pow(Math.sin(Math.PI * Math.min(Math.max(at, 0), 1)), 0.6) * (1.15 - 0.4 * at) + Math.sin(at * 13 + phase) * 1.2 * unit
+    const outline: Point[] = [place(0, 0)]
+    for (let step = 0; step <= 16; step++) outline.push(place(blade(step / 16), edge(step / 16)))
+    for (let step = 16; step >= -1; step--) outline.push(place(blade(step / 16), -edge(step / 16)))
+    const rib: Point[] = []
+    for (let step = 0; step <= 8; step++) rib.push(place(blade((step / 8) * 0.85), Math.sin(step + phase) * 0.8 * unit))
+    return [
+      { d: path(outline), starts, spans: 0.07 },
+      { d: path(rib), starts: starts + 0.03, spans: 0.05, faint: true },
+    ]
+  }
+
+  // a bud: one short filament with a floret on the end
+  const bud = (start: Point, end: Point, starts: number): Stroke[] => {
+    const bow = (random() - 0.5) * 10 * unit
+    const points: Point[] = []
+    for (let step = 0; step <= 8; step++) {
+      const t = step / 8
+      const lift = Math.sin(t * Math.PI) * bow
+      points.push([start[0] + (end[0] - start[0]) * t + lift, start[1] + (end[1] - start[1]) * t - lift * 0.4])
+    }
+    const size = (8 + random() * 3) * unit
+    return [
+      { d: path(points), starts, spans: 0.08 },
+      { d: loop(end[0], end[1], size * 1.25, size * 0.8, Math.atan2(end[1] - start[1], end[0] - start[0])), starts: starts + 0.07, spans: 0.07 },
+    ]
+  }
+
+  return { stem, joint, head, leaf, bud }
 }
