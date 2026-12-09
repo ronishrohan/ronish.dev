@@ -1,50 +1,44 @@
 'use client'
 
-import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 'framer-motion'
 import type { AnchorHTMLAttributes } from 'react'
 
 // A link that re-develops when you point at it or tab to it: the intro's blur and
-// purple/pink fringe (see .intro-line in globals.css), replayed small and quick. One
-// value, haze, runs from wherever it is up to 1 and back to 0 on the intro's curve, so
-// pointing again mid-way picks up from the current state instead of jumping. The
-// effect sits on an inner span: the text never moves, and the focus outline stays sharp.
+// purple/pink fringe (see .intro-line in globals.css), replayed small and quick. Each
+// run starts from whatever the text looks like right now, rises to full haze and settles
+// on the intro's curve, so pointing again mid-way never jumps. The effect sits on an
+// inner span: the text never moves, and the focus outline stays sharp.
 
-const INTRO_EASE = [0.25, 0.5, 0.6, 0.85] as const
-const BLUR = 0.08 // em at full haze, so it scales with the type
-const FRINGE = 0.07 // em at full haze
-const FRINGE_ALPHA = 55 // % at full haze, as in the intro
+const INTRO_EASE = 'cubic-bezier(.25,.5,.6,.85)'
+// full haze: a soft blur and the fringe at the intro's strength (purple left, pink right)
+const HAZE = { filter: 'blur(0.08em)', textShadow: '-0.07em 0 0 rgba(164, 92, 255, 0.55), 0.07em 0 0 rgba(255, 95, 168, 0.55)' }
+const CLEAR = { filter: 'blur(0em)', textShadow: '0em 0 0 rgba(164, 92, 255, 0), 0em 0 0 rgba(255, 95, 168, 0)' }
+
+function develop(link: HTMLAnchorElement) {
+  const text = link.firstElementChild
+  if (!(text instanceof HTMLElement) || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  const now = getComputedStyle(text)
+  const from = {
+    filter: now.filter === 'none' ? CLEAR.filter : now.filter,
+    textShadow: now.textShadow === 'none' ? CLEAR.textShadow : now.textShadow,
+  }
+  text.getAnimations().forEach((running) => running.cancel())
+  text.animate([{ ...from, offset: 0 }, { ...HAZE, offset: 0.12, easing: INTRO_EASE }, { ...CLEAR, offset: 1 }], { duration: 320 })
+}
 
 export function DevelopLink({ children, onPointerEnter, onFocus, ...props }: AnchorHTMLAttributes<HTMLAnchorElement>) {
-  const reduceMotion = useReducedMotion()
-  const haze = useMotionValue(0)
-  const filter = useTransform(haze, (value) => (value < 0.002 ? 'none' : `blur(${(value * BLUR).toFixed(3)}em)`))
-  const textShadow = useTransform(haze, (value) => {
-    if (value < 0.002) return 'none'
-    const [offset, alpha] = [(value * FRINGE).toFixed(3), (value * FRINGE_ALPHA).toFixed(1)]
-    return `-${offset}em 0 color-mix(in srgb, var(--intro-purple) ${alpha}%, transparent), ${offset}em 0 color-mix(in srgb, var(--intro-pink) ${alpha}%, transparent)`
-  })
-
-  const develop = () => {
-    if (reduceMotion) return
-    // a quick rise to full haze, then the intro's settle; starting a new one stops the last
-    animate(haze, [haze.get(), 1, 0], { duration: 0.32, times: [0, 0.12, 1], ease: ['linear', INTRO_EASE] })
-  }
-
   return (
     <a
       {...props}
       onPointerEnter={(event) => {
-        if (event.pointerType === 'mouse') develop()
+        if (event.pointerType === 'mouse') develop(event.currentTarget)
         onPointerEnter?.(event)
       }}
       onFocus={(event) => {
-        if (event.currentTarget.matches(':focus-visible')) develop()
+        if (event.currentTarget.matches(':focus-visible')) develop(event.currentTarget)
         onFocus?.(event)
       }}
     >
-      <motion.span className="develop" style={{ filter, textShadow }}>
-        {children}
-      </motion.span>
+      <span className="develop">{children}</span>
     </a>
   )
 }
