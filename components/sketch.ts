@@ -98,21 +98,5 @@ export function pencil(random: () => number, unit = 1) {
     return strokes
   }
 
-  // a bud: one short filament with a floret on the end
-  const bud = (start: Point, end: Point, starts: number): Stroke[] => {
-    const bow = (random() - 0.5) * 10 * unit
-    const points: Point[] = []
-    for (let step = 0; step <= 8; step++) {
-      const t = step / 8
-      const lift = Math.sin(t * Math.PI) * bow
-      points.push([start[0] + (end[0] - start[0]) * t + lift, start[1] + (end[1] - start[1]) * t - lift * 0.4])
-    }
-    const size = (8 + random() * 3) * unit
-    return [
-      { d: path(points), starts, spans: 0.1 },
-      { d: loop(end[0], end[1], size * 1.25, size * 0.8, Math.atan2(end[1] - start[1], end[0] - start[0])), starts: starts + 0.09, spans: 0.08 },
-    ]
-  }
-
-  return { stem, joint, head, bud }
+  return { stem, joint, head }
 }

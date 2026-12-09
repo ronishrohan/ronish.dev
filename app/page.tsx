@@ -1,5 +1,4 @@
 import { Branch } from '@/components/branch'
-import { TextLink } from '@/components/text-link'
 
 export default function Home() {
   return (
@@ -11,14 +10,14 @@ export default function Home() {
           <p><span className="intro-line intro-role">Engineer</span></p>
           <p className="intro-description">
             <span className="intro-fragment"><span className="intro-line intro-about">Making software feel better, one step at a time</span></span>
-            <span className="intro-fragment"><span className="intro-line intro-work">Currently <TextLink href="https://orchestrator.inc/">@Orchestrator</TextLink></span></span>
-            <span className="intro-fragment"><span className="intro-line intro-previous">Previously <TextLink href="https://ghost.ai">@Ghost</TextLink></span></span>
+            <span className="intro-fragment"><span className="intro-line intro-work">Currently <a href="https://orchestrator.inc/">@Orchestrator</a></span></span>
+            <span className="intro-fragment"><span className="intro-line intro-previous">Previously <a href="https://ghost.ai">@Ghost</a></span></span>
           </p>
           <nav aria-label="Social links" className="social-links">
             <span className="intro-line intro-socials">
-              <TextLink href="https://github.com/ronishrohan">GitHub</TextLink>
-              <TextLink href="https://x.com/ronish1o">X</TextLink>
-              <TextLink href="https://discord.com/users/769140296939470859">Discord</TextLink>
+              <a href="https://github.com/ronishrohan">GitHub</a>
+              <a href="https://x.com/ronish1o">X</a>
+              <a href="https://discord.com/users/769140296939470859">Discord</a>
             </span>
           </nav>
         </header>
