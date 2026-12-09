@@ -88,6 +88,8 @@ a:focus-visible { outline: 1px solid var(--theme-accent); outline-offset: 6px; }
 .intro-previous { animation-delay: 320ms; }
 .intro-socials { animation-delay: 480ms; display: inline-flex; flex-wrap: wrap; justify-content: flex-start; gap: 24px; }
 .home a { display: inline-block; color: var(--theme-text); font-weight: inherit; text-decoration: none; }
+/* the part of a link that re-develops on hover and focus (see DevelopLink) */
+.develop { display: inline-block; }
 .social-links { margin-top: 28px; font-size: 17px; }
 .home-writing { margin-top: 48px; font-size: 17px; line-height: 1.3; letter-spacing: -0.025em; }
 .home-writing h2 { font: inherit; margin-bottom: 12px; }

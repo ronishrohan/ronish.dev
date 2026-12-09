@@ -1,4 +1,5 @@
 import { Branch } from '@/components/branch'
+import { DevelopLink } from '@/components/develop-link'
 import { formatPostDate, getAllPosts } from '@/lib/blog'
 
 export default async function Home() {
@@ -13,14 +14,14 @@ export default async function Home() {
           <p><span className="intro-line intro-role">Engineer</span></p>
           <p className="intro-description">
             <span className="intro-fragment"><span className="intro-line intro-about">Making software feel better, one step at a time</span></span>
-            <span className="intro-fragment"><span className="intro-line intro-work">Currently <a href="https://orchestrator.inc/">@Orchestrator</a></span></span>
-            <span className="intro-fragment"><span className="intro-line intro-previous">Previously <a href="https://ghost.ai">@Ghost</a></span></span>
+            <span className="intro-fragment"><span className="intro-line intro-work">Currently <DevelopLink href="https://orchestrator.inc/">@Orchestrator</DevelopLink></span></span>
+            <span className="intro-fragment"><span className="intro-line intro-previous">Previously <DevelopLink href="https://ghost.ai">@Ghost</DevelopLink></span></span>
           </p>
           <nav aria-label="Social links" className="social-links">
             <span className="intro-line intro-socials">
-              <a href="https://github.com/ronishrohan">GitHub</a>
-              <a href="https://x.com/ronish1o">X</a>
-              <a href="https://discord.com/users/769140296939470859">Discord</a>
+              <DevelopLink href="https://github.com/ronishrohan">GitHub</DevelopLink>
+              <DevelopLink href="https://x.com/ronish1o">X</DevelopLink>
+              <DevelopLink href="https://discord.com/users/769140296939470859">Discord</DevelopLink>
             </span>
           </nav>
         </header>
@@ -32,7 +33,7 @@ export default async function Home() {
                 <li key={post.slug}>
                   {/* rows continue the intro stagger after the socials */}
                   <span className="intro-line home-post" style={{ animationDelay: `${600 + index * 40}ms` }}>
-                    <a href={`/blog/${post.slug}`}>{post.title}</a>
+                    <DevelopLink href={`/blog/${post.slug}`}>{post.title}</DevelopLink>
                     <time dateTime={post.date}>{formatPostDate(post.date)}</time>
                   </span>
                 </li>

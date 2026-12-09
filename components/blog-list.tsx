@@ -1,3 +1,5 @@
+import { DevelopLink } from './develop-link'
+
 interface Post {
   slug: string
   title: string
@@ -9,7 +11,7 @@ export function BlogList({ posts }: { posts: Post[] }) {
     <ul className="writing-index">
       {posts.map((post) => (
         <li key={post.slug}>
-          <a href={`/blog/${post.slug}`}>{post.title}</a>
+          <DevelopLink href={`/blog/${post.slug}`}>{post.title}</DevelopLink>
           <span>{post.date}</span>
         </li>
       ))}
